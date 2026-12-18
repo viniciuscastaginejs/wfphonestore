@@ -151,3 +151,9 @@ body.travado{overflow:hidden}
 /* logos sempre na proporção certa */
 .hero-logo,.rodape-logo,.login-logo{height:auto!important;aspect-ratio:400/399;object-fit:contain}
 .topo-marca img,.adm-marca img{width:auto!important;aspect-ratio:400/354;object-fit:contain}
+/* filtros em linha: modelo, bateria, ordenar */
+.selects select[hidden]{display:none}
+.selects select.ativo{border-color:var(--tx);color:var(--tx);background-color:#1c1c21}
+@media (max-width:640px){.selects{gap:6px}.selects select{font-size:13.5px;padding:10px 26px 10px 10px;background-position:right 8px center}}
+.selects{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.selects select{width:100%;text-overflow:ellipsis}

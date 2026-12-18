@@ -1,7 +1,9 @@
 (function () {
   const S = window.WFStore, U = S.util;
   const $ = s => document.querySelector(s);
-  let produtos = [], config = {}, filtro = { marca: "", cond: "", busca: "", modelo: "", ordem: "" };
+  let produtos = [], config = {}, filtro = { marca: "", cond: "", busca: "", modelo: "", ordem: "", bateria: 0 };
+  // aparelho novo sem % informada conta como 100%
+  const bat = p => (p.bateria != null && p.bateria !== "") ? +p.bateria : (p.condicao === "Novo" ? 100 : null);
 
   const BAT_COR = b => b >= 90 ? "var(--ok)" : b >= 80 ? "var(--alerta)" : "var(--erro)";
 
@@ -40,9 +42,11 @@
       (!filtro.marca || (p.marca || "Apple") === filtro.marca) &&
       (!filtro.cond || p.condicao === filtro.cond) &&
       (!filtro.modelo || p.modelo === filtro.modelo) &&
+      (!filtro.bateria || (bat(p) != null && bat(p) >= filtro.bateria)) &&
       (!q || [p.marca, p.modelo, p.armazenamento, p.cor, p.condicao, p.descricao].join(" ").toLowerCase().includes(q)));
     if (filtro.ordem === "menor") l.sort((a, b) => (a.preco == null ? Infinity : +a.preco) - (b.preco == null ? Infinity : +b.preco));
     if (filtro.ordem === "maior") l.sort((a, b) => (b.preco == null ? -1 : +b.preco) - (a.preco == null ? -1 : +a.preco));
+    if (filtro.ordem === "bateria") l.sort((a, b) => (bat(b) ?? -1) - (bat(a) ?? -1));
     if (filtro.ordem === "recentes") l.sort((a, b) => String(b.criado_em).localeCompare(String(a.criado_em)));
     return l;
   }
@@ -51,7 +55,7 @@
     const base = produtos.filter(p => !filtro.marca || (p.marca || "Apple") === filtro.marca);
     const modelos = [...new Set(base.map(p => p.modelo))].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
     if (filtro.modelo && !modelos.includes(filtro.modelo)) filtro.modelo = "";
-    $("#fModelo").innerHTML = `<option value="">Todos os modelos</option>` + modelos.map(m => `<option ${m === filtro.modelo ? "selected" : ""}>${U.esc(m)}</option>`).join("");
+    $("#fModelo").innerHTML = `<option value="">Modelos</option>` + modelos.map(m => `<option ${m === filtro.modelo ? "selected" : ""}>${U.esc(m)}</option>`).join("");
   }
 
   function render() {
@@ -156,6 +160,7 @@
   $("#busca").addEventListener("input", e => { filtro.busca = e.target.value; render(); });
   $("#fModelo").addEventListener("change", e => { filtro.modelo = e.target.value; render(); });
   $("#fOrdem").addEventListener("change", e => { filtro.ordem = e.target.value; render(); });
+  $("#fBateria").addEventListener("change", e => { filtro.bateria = +e.target.value || 0; e.target.classList.toggle("ativo", !!filtro.bateria); render(); });
 
   async function iniciar() {
     const [rc, rp] = await Promise.allSettled([S.config(), S.listar()]);
@@ -166,6 +171,10 @@
     document.querySelectorAll("#chips [data-cond]").forEach(c => c.hidden = !produtos.some(p => p.condicao === c.dataset.cond));
     const marcas = new Set(produtos.map(p => p.marca || "Apple"));
     document.querySelectorAll("#chips [data-marca]").forEach(c => { if (c.dataset.marca) c.hidden = !marcas.has(c.dataset.marca); });
+    // filtro de bateria só aparece se algum aparelho tiver a % informada
+    const temBat = produtos.some(p => p.bateria != null && p.bateria !== "");
+    $("#fBateria").hidden = !temBat;
+    if (!temBat) $("#fOrdem").querySelector('[value="bateria"]').remove();
     preencherModelos(); render();
     const m = location.hash.match(/^#p-(.+)$/); if (m) abrir(m[1]);
   }
