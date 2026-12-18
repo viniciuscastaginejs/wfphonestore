@@ -94,7 +94,9 @@
     async config() {
       if (REAL) {
         const d = await rest("config?select=*&id=eq.1");
-        return { ...CONFIG_PADRAO, ...(d[0] || {}) };
+        const c = { ...CONFIG_PADRAO, ...(d[0] || {}) };
+        if (!c.whatsapp) c.whatsapp = CONFIG_PADRAO.whatsapp;
+        return c;
       }
       return { ...CONFIG_PADRAO, ...ls.get(LS_C, {}) };
     },

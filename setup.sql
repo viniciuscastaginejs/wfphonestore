@@ -43,12 +43,13 @@ for each row execute function public.tg_atualizado_em();
 -- 2) CONFIGURAÇÕES DA LOJA (uma linha só) ------------------------------
 create table if not exists public.config (
   id         int primary key default 1 check (id = 1),
-  whatsapp   text default '',
+  whatsapp   text default '5516993993254',
   instagram  text default 'wfphonestore',
   endereco   text default 'Sertãozinho - SP',
   aviso      text default 'Aparelhos revisados, com garantia e procedência.'
 );
 insert into public.config (id) values (1) on conflict (id) do nothing;
+update public.config set whatsapp = '5516993993254' where id = 1 and coalesce(whatsapp, '') = '';
 
 -- 3) EQUIPE: QUEM ENTRA NO /admin -----------------------------------
 --  dono .......... mexe em tudo (estoque, equipe e dados da loja)

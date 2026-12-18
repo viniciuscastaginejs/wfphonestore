@@ -9,8 +9,9 @@ window.WF_CONFIG = {
   SUPABASE_URL: "",
   SUPABASE_KEY: "",
 
-  // Usado só no modo demonstração (no modo real o número fica no /admin > Configurações)
-  WHATSAPP_PADRAO: "",
+  // WhatsApp da loja (todos os botões do site chamam esse número).
+  // Se o dono colocar outro número no /admin > Conta, vale o do painel.
+  WHATSAPP_PADRAO: "5516993993254",
   // Senha do /admin no modo demonstração
   SENHA_DEMO: "wf2026"
 };

@@ -14,10 +14,16 @@
   }
   function msgProduto(p) {
     const partes = [p.modelo, p.armazenamento, p.cor].filter(Boolean).join(" ");
-    let m = `Olá! Vi no catálogo o *${partes}* (${p.condicao})`;
+    let m = `Olá! Vi no catálogo da WF e quero o *${partes}* (${p.condicao}`;
+    if (p.bateria != null && p.bateria !== "") m += `, bateria ${p.bateria}%`;
+    m += ")";
     if (p.preco) m += ` por ${U.brl(p.preco)}`;
-    return m + ". Ainda está disponível?";
+    m += ". Ainda está disponível?";
+    try { m += "\n\n" + location.href.split("#")[0].split("?")[0] + "#p-" + p.id; } catch (e) {}
+    return m;
   }
+
+  const msgReservado = p => msgProduto(p).replace("Ainda está disponível?", "Vi que está reservado — me avisa se liberar?");
 
   function precoHTML(p) {
     if (!p.preco) return `<div class="consulte">Consulte o valor</div>`;
@@ -76,7 +82,7 @@
       const img = f
         ? `<img src="${U.esc(U.mini(f))}" data-full="${U.esc(U.foto(f))}" alt="${U.esc(U.nome(p) + " " + (p.cor || ""))}" width="520" height="520" decoding="async" ${i < 4 ? `fetchpriority="${i < 2 ? "high" : "auto"}"` : `loading="lazy"`}>`
         : `<div class="sem-foto"><img class="ok" src="assets/logo-mark.webp" alt="" style="width:40%;height:auto;opacity:.25;object-fit:contain"></div>`;
-      return `<button class="card ${p.status}" data-id="${p.id}">
+      return `<div class="card ${p.status}" data-id="${p.id}" role="button" tabindex="0" aria-label="Ver ${U.esc(U.nome(p))}">
         <div class="card-foto">${img}<div class="badges">${badgesHTML(p)}</div></div>
         <div class="card-info">
           <h3>${U.esc(U.nome(p))}</h3>
@@ -84,8 +90,12 @@
           ${batHTML(p.bateria)}
           ${garHTML(p)}
           <div class="card-preco">${precoHTML(p)}</div>
+          <a class="card-zap" href="${U.esc(linkZap(p.status === "reservado" ? msgReservado(p) : msgProduto(p)))}" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+            ${p.status === "reservado" ? "Avise-me" : "Quero esse"}
+          </a>
         </div>
-      </button>`;
+      </div>`;
     }).join("");
     // aparece suave quando carrega; se a miniatura não existir, usa a foto grande
     document.querySelectorAll("#grade .card-foto img[data-full]").forEach(im => {
@@ -125,7 +135,7 @@
     $("#mFicha").innerHTML = ficha.map(([k, v]) => `<li><span>${k}</span><span>${U.esc(v)}</span></li>`).join("");
     $("#mDesc").textContent = p.descricao || "";
     const z = $("#mZap");
-    z.href = linkZap(p.status === "reservado" ? msgProduto(p).replace("Ainda está disponível?", "Vi que está reservado — me avisa se liberar?") : msgProduto(p));
+    z.href = linkZap(p.status === "reservado" ? msgReservado(p) : msgProduto(p));
     z.lastChild.textContent = p.status === "reservado" ? " Me avise se liberar" : " Quero esse";
     $("#modal").hidden = false; document.body.classList.add("travado");
     $("#mFotos").scrollLeft = 0;
@@ -144,7 +154,8 @@
 
   /* eventos */
   const grade = $("#grade");
-  grade.addEventListener("click", e => { const c = e.target.closest(".card[data-id]"); if (c) abrir(c.dataset.id); });
+  grade.addEventListener("click", e => { if (e.target.closest(".card-zap")) return; const c = e.target.closest(".card[data-id]"); if (c) abrir(c.dataset.id); });
+  grade.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".card[data-id]")) { e.preventDefault(); abrir(e.target.dataset.id); } });
   ["pointerenter", "touchstart", "focusin"].forEach(ev => grade.addEventListener(ev, e => { const c = e.target.closest && e.target.closest(".card[data-id]"); if (c) preCarregar(c.dataset.id); }, { passive: true, capture: true }));
   document.querySelectorAll("[data-fechar]").forEach(el => el.addEventListener("click", fechar));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#modal").hidden) fechar(); });
