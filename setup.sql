@@ -137,6 +137,13 @@ drop policy if exists "dono remove" on public.equipe;
 create policy "dono remove" on public.equipe
   for delete to authenticated using (public.is_dono() and email <> public.meu_email());
 
+-- permissões das tabelas (projetos novos do Supabase não liberam sozinhos)
+grant usage on schema public to anon, authenticated;
+grant select on public.produtos, public.config to anon;
+grant select, insert, update, delete on public.produtos to authenticated;
+grant select, update on public.config to authenticated;
+grant select, insert, update, delete on public.equipe to authenticated;
+
 -- 4) DONOS (TROQUE AQUI) — os funcionários o dono cadastra pelo painel ----
 insert into public.equipe (email, nome, papel) values
   ('viniciuscastagine1@gmail.com', 'Vinícius (MLX)', 'dono'),
