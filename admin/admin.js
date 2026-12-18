@@ -47,45 +47,20 @@
     });
   }
 
-  /* ---------- login / primeiro acesso ---------- */
-  function setModo(m) {
-    modo = m;
-    const primeiro = m === "primeiro";
-    $("#lTitulo").textContent = primeiro ? "Primeiro acesso" : "Painel da loja";
-    $("#lSub").textContent = primeiro ? "Use o e-mail que o dono da loja cadastrou e crie sua senha." : "Entre para atualizar o estoque.";
-    $("#campoConfirma").hidden = !primeiro; $("#lSenha2").required = primeiro;
-    $("#lSenha").autocomplete = primeiro ? "new-password" : "current-password";
-    $("#lBotao").textContent = primeiro ? "Criar minha senha" : "Entrar";
-    $("#btnModo").textContent = primeiro ? "Já tenho senha — entrar" : "Primeiro acesso? Criar minha senha";
-    $("#btnEsqueci").hidden = primeiro || !S.real;
-    $("#erroLogin").hidden = true; $("#okLogin").hidden = true;
-  }
-  $("#btnModo").addEventListener("click", () => setModo(modo === "entrar" ? "primeiro" : "entrar"));
-
+  /* ---------- login (contas são criadas pelo dono na aba Equipe) ---------- */
   $("#fLogin").addEventListener("submit", async e => {
     e.preventDefault();
-    const btn = $("#lBotao"), txt = btn.textContent, email = $("#lEmail").value, senha = $("#lSenha").value;
+    const btn = $("#lBotao");
     $("#erroLogin").hidden = true; $("#okLogin").hidden = true;
-    if (modo === "primeiro" && senha !== $("#lSenha2").value) { $("#erroLogin").textContent = "As senhas não são iguais."; $("#erroLogin").hidden = false; return; }
-    btn.disabled = true; btn.textContent = "Aguarde…";
-    try {
-      const r = modo === "primeiro" ? await S.criarConta(email, senha) : await S.entrar(email, senha);
-      if (r && r.confirmar) { $("#okLogin").textContent = "Conta criada! Abra o link que chegou no seu e-mail e depois entre aqui."; $("#okLogin").hidden = false; setTimeout(() => setModo("entrar"), 50); return; }
-      e.target.reset(); entrarNoPainel(r);
-    } catch (err) { $("#erroLogin").textContent = msgErro(err); $("#erroLogin").hidden = false; }
-    finally { btn.disabled = false; if (btn.textContent === "Aguarde…") btn.textContent = txt; }
-  });
-  $("#btnEsqueci").addEventListener("click", async () => {
-    const email = $("#lEmail").value.trim();
-    if (!email) { $("#erroLogin").textContent = "Digite seu e-mail acima e toque de novo."; $("#erroLogin").hidden = false; return; }
-    try { await S.esqueciSenha(email); $("#okLogin").textContent = "Enviamos um link para " + email + ". Depois de entrar, troque a senha em Conta."; $("#okLogin").hidden = false; }
-    catch (err) { toast(msgErro(err), true); }
+    btn.disabled = true; btn.textContent = "Entrando…";
+    try { const r = await S.entrar($("#lEmail").value, $("#lSenha").value); e.target.reset(); entrarNoPainel(r); }
+    catch (err) { $("#erroLogin").textContent = msgErro(err); $("#erroLogin").hidden = false; }
+    finally { btn.disabled = false; btn.textContent = "Entrar"; }
   });
   $("#btnSair").addEventListener("click", async () => { await S.sair(); location.reload(); });
 
   async function iniciar() {
     if (!S.real) { $("#avisoDemo").hidden = false; $("#faixaDemo").hidden = false; $("#senhaDemo").textContent = (window.WF_CONFIG || {}).SENHA_DEMO || "wf2026"; }
-    setModo("entrar");
     let p = null;
     try { p = await S.perfil(); } catch (e) { console.warn(e); }
     if (p && p.papel) entrarNoPainel(p);
@@ -362,13 +337,12 @@
     const nome = $("#pNome").value.trim(), email = $("#pEmail").value.trim().toLowerCase(), senha = $("#pSenha").value.trim();
     const papel = ($("#pPapel button.ativo") || {}).dataset?.v || "funcionario";
     if (!nome) { toast("Coloque o nome", true); return; }
+    if (senha.length < 6) { toast("A senha precisa ter pelo menos 6 caracteres", true); $("#pSenha").focus(); return; }
     const btn = $("#pBotao"); btn.disabled = true; btn.textContent = "Adicionando…";
     try {
       const r = await S.adicionarPessoa({ nome, email, papel, senha });
       const link = location.href.split("#")[0];
-      const texto = senha
-        ? `Olá, ${nome}! Seu acesso ao painel da WF Phone Store:\n\nLink: ${link}\nE-mail: ${email}\nSenha: ${senha}\n\nDepois de entrar, troque a senha em Conta.`
-        : `Olá, ${nome}! Você foi liberado(a) no painel da WF Phone Store.\n\nLink: ${link}\nToque em "Primeiro acesso" e crie sua senha com o e-mail ${email}.`;
+      const texto = `Olá, ${nome}! Seu acesso ao painel da WF Phone Store:\n\nLink: ${link}\nE-mail: ${email}\nSenha: ${senha}\n\nDepois de entrar, troque a senha em Conta.`;
       $("#acessoTexto").textContent = texto;
       $("#btnZapAcesso").href = "https://wa.me/?text=" + encodeURIComponent(texto);
       $("#acessoPronto").hidden = false;

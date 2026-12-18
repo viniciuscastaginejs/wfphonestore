@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=20261218g">
-<link rel="stylesheet" href="admin.css?v=20261218g">
+<link rel="stylesheet" href="../assets/site.css?v=20261218h">
+<link rel="stylesheet" href="admin.css?v=20261218h">
 </head>
 <body class="adm">
 
@@ -28,14 +28,10 @@
     </div>
     <label class="campo"><span>E-mail</span><input id="lEmail" name="email" type="email" autocomplete="username" required></label>
     <label class="campo"><span>Senha</span><input id="lSenha" name="senha" type="password" autocomplete="current-password" required minlength="6"></label>
-    <label class="campo" id="campoConfirma" hidden><span>Repita a senha</span><input id="lSenha2" name="senha2" type="password" autocomplete="new-password" minlength="6"></label>
     <p id="erroLogin" class="erro" hidden></p>
     <p id="okLogin" class="ok-msg" hidden></p>
     <button class="btn-pri" type="submit" id="lBotao">Entrar</button>
-    <div class="login-links">
-      <button id="btnModo" class="btn-link" type="button">Primeiro acesso? Criar minha senha</button>
-      <button id="btnEsqueci" class="btn-link" type="button">Esqueci minha senha</button>
-    </div>
+    <p class="login-ajuda">Sem acesso ou esqueceu a senha? Fale com o dono da loja.</p>
   </form>
 </section>
 
@@ -103,8 +99,8 @@
           <button type="button" data-v="funcionario" class="ativo">Funcionário</button><button type="button" data-v="dono">Dono</button>
         </div>
       </div>
-      <label class="campo"><span>Senha inicial <small>(opcional)</small></span><input id="pSenha" name="senha" type="text" minlength="6" placeholder="mín. 6 caracteres" autocomplete="off"></label>
-      <p class="ajuda">Com senha, a conta já sai pronta e você manda o acesso para a pessoa. Sem senha, ela mesma cria em “Primeiro acesso” no login.</p>
+      <label class="campo"><span>Senha *</span><input id="pSenha" name="senha" type="text" minlength="6" required placeholder="mín. 6 caracteres" autocomplete="off"></label>
+      <p class="ajuda">A conta sai pronta: mande o e-mail e a senha para a pessoa (tem botão de WhatsApp logo abaixo). Ela pode trocar a senha depois em Conta.</p>
       <button class="btn-pri" type="submit" id="pBotao">Adicionar à equipe</button>
     </form>
     <div id="acessoPronto" class="bloco acesso" hidden>
@@ -240,8 +236,8 @@
 <div id="toast" class="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/config.js?v=20261218g"></script>
-<script src="../assets/store.js?v=20261218g"></script>
-<script src="admin.js?v=20261218g"></script>
+<script src="../assets/config.js?v=20261218h"></script>
+<script src="../assets/store.js?v=20261218h"></script>
+<script src="admin.js?v=20261218h"></script>
 </body>
 </html>

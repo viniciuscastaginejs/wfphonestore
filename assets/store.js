@@ -222,7 +222,7 @@
     async adicionarPessoa({ nome, email, papel, senha }) {
       email = String(email || "").trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("E-mail inválido.");
-      if (senha && senha.length < 6) throw new Error("A senha precisa ter pelo menos 6 caracteres.");
+      if (!senha || senha.length < 6) throw new Error("A senha precisa ter pelo menos 6 caracteres.");
       if (REAL) {
         exigeSb();
         const { error } = await sb.from("equipe").insert({ email, nome, papel, criado_por: (Store.sessaoAtual || {}).email });
@@ -231,8 +231,12 @@
           // cliente separado para não deslogar o dono
           const aux = window.supabase.createClient(URL_SB, KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "wf-aux" } });
           const { data, error: e2 } = await aux.auth.signUp({ email, password: senha });
-          if (e2) return { aviso: /already registered/i.test(e2.message) ? "Essa pessoa já tinha conta: ela entra com a senha que já usa." : "Pessoa liberada, mas a conta não foi criada (" + e2.message + "). Ela pode usar Primeiro acesso." };
-          if (data && data.user && !data.session) return { aviso: "Conta criada. Ela precisa confirmar o e-mail antes de entrar (dá para desligar isso no Supabase)." };
+          if (e2) {
+            if (/already registered/i.test(e2.message)) return { aviso: "Essa pessoa já tinha conta: ela entra com a senha que já usa." };
+            await sb.from("equipe").delete().eq("email", email);
+            throw new Error("A conta não foi criada: " + e2.message);
+          }
+          if (data && data.user && !data.session) return { aviso: "Conta criada. Ela precisa confirmar pelo link que chegou no e-mail antes do primeiro login." };
         }
         return {};
       }
