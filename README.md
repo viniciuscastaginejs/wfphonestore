@@ -24,7 +24,7 @@ Cada aparelho mostra quem mexeu por último.
 ## Deixar funcionando de verdade (≈10 min)
 
 1. Crie um projeto grátis no [supabase.com](https://supabase.com) (região São Paulo).
-2. No `setup.sql`, troque `email-do-dono-da-wf@gmail.com` pelo e-mail do dono (minúsculas).
+2. No `setup.sql`, confira os e-mails de dono na seção 4 (minúsculas).
    Supabase → **SQL Editor** → cole tudo → **Run**.
 3. Supabase → **Authentication → Sign In / Providers → Email**: desligue **Confirm email**
    (assim as contas que o dono cria para os funcionários já funcionam na hora).

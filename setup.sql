@@ -1,8 +1,8 @@
 -- =====================================================================
 --  WF PHONE STORE — banco do catálogo (iPhone e Xiaomi)
 --  Cole tudo no Supabase > SQL Editor > Run (uma vez só).
---  Antes de rodar, troque o e-mail da seção 4 pelo e-mail do dono da
---  WF (em minúsculas). Os funcionários ele mesmo cadastra no painel.
+--  Antes de rodar, confira os e-mails de dono na seção 4 (em minúsculas).
+--  Os funcionários o dono cadastra pelo painel.
 -- =====================================================================
 
 -- 1) APARELHOS ---------------------------------------------------------
@@ -84,6 +84,12 @@ language sql stable security definer set search_path = '' as $$
   from public.equipe e where e.email = public.meu_email();
 $$;
 
+-- só quem está logado consulta o próprio papel (is_admin fica aberto: o catálogo público usa na regra de leitura)
+revoke execute on function public.is_dono() from public, anon;
+revoke execute on function public.meu_papel() from public, anon;
+grant execute on function public.is_dono() to authenticated;
+grant execute on function public.meu_papel() to authenticated;
+
 -- registra quem mexeu por último em cada aparelho
 alter table public.produtos add column if not exists atualizado_por text;
 create or replace function public.tg_quem_mexeu() returns trigger
@@ -134,7 +140,7 @@ create policy "dono remove" on public.equipe
 -- 4) DONOS (TROQUE AQUI) — os funcionários o dono cadastra pelo painel ----
 insert into public.equipe (email, nome, papel) values
   ('viniciuscastagine1@gmail.com', 'Vinícius (MLX)', 'dono'),
-  ('email-do-dono-da-wf@gmail.com', 'Dono WF', 'dono')
+  ('wfphonestoretecnico@gmail.com', 'WF Phone Store', 'dono')
 on conflict (email) do nothing;
 
 -- 5) FOTOS (Storage) ---------------------------------------------------
@@ -160,6 +166,10 @@ select * from (values
   ('Apple', 'iPhone 16', '128GB', 'Preto',  'Seminovo', 100, null::numeric, 12, '6 meses de garantia da loja',
    'Aparelho na caixa, sem marcas de uso.', array['assets/img/iphone16-preto.webp'],  true, 1),
   ('Apple', 'iPhone 16', '128GB', 'Branco', 'Seminovo', 100, null::numeric, 12, '6 meses de garantia da loja',
-   'Aparelho na caixa, sem marcas de uso.', array['assets/img/iphone16-branco.webp'], true, 2)
+   'Aparelho na caixa, sem marcas de uso.', array['assets/img/iphone16-branco.webp'], true, 2),
+  ('Xiaomi', 'Xiaomi 15', '256GB', 'Rosa', 'Novo', null::int, null::numeric, 12, 'Garantia de fábrica',
+   null, array['assets/img/xiaomi15-rosa.webp'], false, 3),
+  ('Xiaomi', 'Redmi 15C', '256GB', 'Azul', 'Novo', null::int, null::numeric, 12, 'Garantia de fábrica',
+   null, array['assets/img/redmi-azul.webp'], false, 4)
 ) v
 where not exists (select 1 from public.produtos);
