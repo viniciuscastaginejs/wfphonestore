@@ -1,5 +1,5 @@
 -- =====================================================================
---  WF PHONE STORE — banco do catálogo (iPhone e Xiaomi)
+--  WF PHONE STORE — banco do catálogo (iPhone, Xiaomi e acessórios)
 --  Cole tudo no Supabase > SQL Editor > Run (uma vez só).
 --  Antes de rodar, confira os e-mails de dono na seção 4 (em minúsculas).
 --  Os funcionários o dono cadastra pelo painel.
@@ -8,12 +8,16 @@
 -- 1) APARELHOS ---------------------------------------------------------
 create table if not exists public.produtos (
   id             uuid primary key default gen_random_uuid(),
-  marca          text not null default 'Apple',  -- Apple, Xiaomi…
-  modelo         text not null,                 -- ex: iPhone 16 Pro Max / Redmi Note 14
+  categoria      text not null default 'celular' -- celular | acessorio
+                 check (categoria in ('celular','acessorio')),
+  tipo           text,                          -- acessório: Fone, Carregador, Capinha…
+  compativel     text,                          -- acessório: ex. iPhone 15 / USB-C
+  marca          text not null default 'Apple',  -- Apple, Xiaomi, JBL…
+  modelo         text not null,                 -- ex: iPhone 16 Pro Max / Carregador 20W
   armazenamento  text,                          -- ex: 256GB
   cor            text,                          -- ex: Titânio Natural
   condicao       text not null default 'Seminovo'
-                 check (condicao in ('Novo','Seminovo','Vitrine')),
+                 check (condicao in ('Novo','Seminovo','Mostruário')),
   bateria        int  check (bateria between 0 and 100),
   preco          numeric(10,2),                 -- vazio = "Consulte"
   preco_antigo   numeric(10,2),                 -- preço "de" riscado (opcional)
@@ -31,6 +35,16 @@ create table if not exists public.produtos (
 );
 
 alter table public.produtos add column if not exists marca text not null default 'Apple';
+-- versões antigas: Vitrine virou Mostruário + acessórios
+alter table public.produtos drop constraint if exists produtos_condicao_check;
+update public.produtos set condicao = 'Mostruário' where condicao = 'Vitrine';
+alter table public.produtos add constraint produtos_condicao_check check (condicao in ('Novo','Seminovo','Mostruário'));
+alter table public.produtos add column if not exists categoria text not null default 'celular';
+alter table public.produtos drop constraint if exists produtos_categoria_check;
+alter table public.produtos add constraint produtos_categoria_check check (categoria in ('celular','acessorio'));
+alter table public.produtos add column if not exists tipo text;
+alter table public.produtos add column if not exists compativel text;
+create index if not exists produtos_categoria_idx on public.produtos (categoria, status);
 
 create or replace function public.tg_atualizado_em() returns trigger
 language plpgsql set search_path = '' as $$

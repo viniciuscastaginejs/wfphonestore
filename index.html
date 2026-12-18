@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WF Phone Store — iPhone e Xiaomi em Sertãozinho</title>
-<meta name="claude:search" content="Catálogo online escuro de uma loja de celulares iPhone e Xiaomi, com logo WF em destaque e cards de aparelhos com foto, preço e saúde da bateria. A pessoa filtra por modelo e condição, abre o detalhe de cada celular e chama a loja no WhatsApp. Parecido com uma vitrine de e-commerce estilo Apple.">
+<meta name="claude:search" content="Catálogo online escuro de uma loja de celulares iPhone e Xiaomi e acessórios, com logo WF em destaque e cards de aparelhos com foto, preço e saúde da bateria. A pessoa filtra por modelo e condição, abre o detalhe de cada celular e chama a loja no WhatsApp. Parecido com uma vitrine de e-commerce estilo Apple.">
 <meta name="description" content="Catálogo de iPhone e Xiaomi novos e seminovos da WF Phone Store, em Sertãozinho - SP. Veja os aparelhos disponíveis e chame no WhatsApp.">
 <meta name="theme-color" content="#0a0a0c">
 <meta property="og:title" content="WF Phone Store — iPhone e Xiaomi disponíveis">
@@ -15,9 +15,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=20261218f">
+<link rel="stylesheet" href="assets/site.css?v=20261218g">
 <link rel="preload" as="image" href="assets/logo.webp">
-<script src="assets/config.js?v=20261218f"></script>
+<script src="assets/config.js?v=20261218g"></script>
 <script>try{var u=(window.WF_CONFIG||{}).SUPABASE_URL;if(u){var l=document.createElement("link");l.rel="preconnect";l.href=u;l.crossOrigin="";document.head.appendChild(l)}}catch(e){}</script>
 </head>
 <body>
@@ -38,7 +38,7 @@
 <section class="hero">
   <div class="hero-brilho" aria-hidden="true"></div>
   <img class="hero-logo" src="assets/logo.webp" alt="WF Phone Store" width="400" height="399" fetchpriority="high">
-  <h1>iPhone e Xiaomi<br><span>novos e seminovos em Sertãozinho</span></h1>
+  <h1>iPhone, Xiaomi<br><span>e acessórios em Sertãozinho</span></h1>
   <p id="aviso" class="hero-aviso">Aparelhos revisados, com garantia e procedência.</p>
   <a href="#catalogo" class="btn-hero">Ver aparelhos disponíveis
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
@@ -58,19 +58,27 @@
     </div>
   </div>
 
+  <div class="cats" id="cats" role="tablist">
+    <button class="cat ativo" data-cat="celular" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Celulares</button>
+    <button class="cat" data-cat="acessorio" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>Acessórios</button>
+  </div>
+
   <div class="filtros">
     <label class="busca">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="busca" type="search" placeholder="Buscar iPhone 15, Redmi, 256GB…" autocomplete="off">
+      <input id="busca" type="search" placeholder="Buscar iPhone 15, Redmi, carregador…" autocomplete="off">
     </label>
     <div class="chips" id="chips">
+      <span id="chipsCel" class="chips-grupo">
       <button class="chip ativo" data-marca="">Todos</button>
       <button class="chip" data-marca="Apple"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8a4.6 4.6 0 0 0-3.6-2c-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.8a4.9 4.9 0 0 0-4.1 2.5c-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.700-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3-2.5a10 10 0 0 0 1.4-2.8 4.4 4.4 0 0 1-2.7-4.1ZM14 5.1A4.4 4.4 0 0 0 15 2a4.5 4.5 0 0 0-2.9 1.5 4.2 4.2 0 0 0-1 3 3.7 3.7 0 0 0 2.9-1.4Z"/></svg>iPhone</button>
       <button class="chip" data-marca="Xiaomi">Xiaomi</button>
       <span class="chips-sep" aria-hidden="true"></span>
       <button class="chip" data-cond="Novo">Novos</button>
       <button class="chip" data-cond="Seminovo">Seminovos</button>
-      <button class="chip" data-cond="Vitrine">Vitrine</button>
+      <button class="chip" data-cond="Mostruário">Mostruário</button>
+      </span>
+      <span id="chipsAce" class="chips-grupo" hidden></span>
     </div>
     <div class="selects">
       <select id="fModelo" aria-label="Modelo"><option value="">Modelos</option></select>
@@ -95,7 +103,7 @@
     <div class="card esqueleto"></div><div class="card esqueleto"></div><div class="card esqueleto"></div><div class="card esqueleto"></div>
   </div>
   <div id="vazio" class="vazio" hidden>
-    <p>Nenhum aparelho com esse filtro agora.</p>
+    <p id="vazioTxt">Nenhum aparelho com esse filtro agora.</p>
     <a class="btn-zap" data-zap data-msg="Olá! Estou procurando um celular que não achei no catálogo. Vocês conseguem?" href="#">Pedir pelo WhatsApp</a>
   </div>
 </main>
@@ -149,7 +157,7 @@
   </article>
 </div>
 
-<script src="assets/store.js?v=20261218f"></script>
-<script src="assets/catalogo.js?v=20261218f"></script>
+<script src="assets/store.js?v=20261218g"></script>
+<script src="assets/catalogo.js?v=20261218g"></script>
 </body>
 </html>

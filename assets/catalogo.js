@@ -1,7 +1,12 @@
 (function () {
   const S = window.WFStore, U = S.util;
   const $ = s => document.querySelector(s);
-  let produtos = [], config = {}, filtro = { marca: "", cond: "", busca: "", modelo: "", ordem: "", bateria: 0 };
+  let produtos = [], config = {}, filtro = { cat: "celular", tipo: "", marca: "", cond: "", busca: "", modelo: "", ordem: "", bateria: 0 };
+  const ehAce = p => p.categoria === "acessorio";
+  const daCat = () => produtos.filter(p => (ehAce(p) ? "acessorio" : "celular") === filtro.cat);
+  // ordem em que os tipos de acessório aparecem nos filtros
+  const TIPOS = ["Fone", "Carregador", "Cabo", "Capinha", "Película", "Caixa de som", "Microfone", "Smartwatch", "Power bank", "Suporte", "Outro"];
+  const plural = { "Fone": "Fones", "Carregador": "Carregadores", "Cabo": "Cabos", "Capinha": "Capinhas", "Película": "Películas", "Caixa de som": "Caixas de som", "Microfone": "Microfones", "Smartwatch": "Smartwatches", "Power bank": "Power banks", "Suporte": "Suportes", "Outro": "Outros" };
   // aparelho novo sem % informada conta como 100%
   const bat = p => (p.bateria != null && p.bateria !== "") ? +p.bateria : (p.condicao === "Novo" ? 100 : null);
 
@@ -50,12 +55,14 @@
 
   function filtrados() {
     const q = filtro.busca.trim().toLowerCase();
-    let l = produtos.filter(p =>
-      (!filtro.marca || (p.marca || "Apple") === filtro.marca) &&
-      (!filtro.cond || p.condicao === filtro.cond) &&
-      (!filtro.modelo || p.modelo === filtro.modelo) &&
-      (!filtro.bateria || (bat(p) != null && bat(p) >= filtro.bateria)) &&
-      (!q || [p.marca, p.modelo, p.armazenamento, p.cor, p.condicao, p.descricao].join(" ").toLowerCase().includes(q)));
+    const ace = filtro.cat === "acessorio";
+    let l = daCat().filter(p =>
+      (ace ? (!filtro.tipo || p.tipo === filtro.tipo) :
+        (!filtro.marca || (p.marca || "Apple") === filtro.marca) &&
+        (!filtro.cond || p.condicao === filtro.cond) &&
+        (!filtro.modelo || p.modelo === filtro.modelo) &&
+        (!filtro.bateria || (bat(p) != null && bat(p) >= filtro.bateria))) &&
+      (!q || [p.marca, p.modelo, p.tipo, p.compativel, p.armazenamento, p.cor, p.condicao, p.descricao].join(" ").toLowerCase().includes(q)));
     if (filtro.ordem === "menor") l.sort((a, b) => (a.preco == null ? Infinity : +a.preco) - (b.preco == null ? Infinity : +b.preco));
     if (filtro.ordem === "maior") l.sort((a, b) => (b.preco == null ? -1 : +b.preco) - (a.preco == null ? -1 : +a.preco));
     if (filtro.ordem === "bateria") l.sort((a, b) => (bat(b) ?? -1) - (bat(a) ?? -1));
@@ -64,7 +71,7 @@
   }
 
   function preencherModelos() {
-    const base = produtos.filter(p => !filtro.marca || (p.marca || "Apple") === filtro.marca);
+    const base = daCat().filter(p => !filtro.marca || (p.marca || "Apple") === filtro.marca);
     const modelos = [...new Set(base.map(p => p.modelo))].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
     if (filtro.modelo && !modelos.includes(filtro.modelo)) filtro.modelo = "";
     $("#fModelo").innerHTML = `<option value="">Modelos</option>` + modelos.map(m => `<option ${m === filtro.modelo ? "selected" : ""}>${U.esc(m)}</option>`).join("");
@@ -72,10 +79,13 @@
 
   function render() {
     const l = filtrados();
-    const disp = produtos.filter(p => p.status === "disponivel").length;
-    $("#contagem").textContent = produtos.length
-      ? `${disp} ${disp === 1 ? "aparelho disponível" : "aparelhos disponíveis"}` + (l.length !== produtos.length ? ` · mostrando ${l.length}` : "")
-      : "Estoque sendo atualizado";
+    const base = daCat(), ace = filtro.cat === "acessorio";
+    const disp = base.filter(p => p.status === "disponivel").length;
+    const nome = ace ? (disp === 1 ? "acessório disponível" : "acessórios disponíveis") : (disp === 1 ? "celular disponível" : "celulares disponíveis");
+    $("#contagem").textContent = base.length
+      ? `${disp} ${nome}` + (l.length !== base.length ? ` · mostrando ${l.length}` : "")
+      : (ace ? "Acessórios sendo cadastrados" : "Estoque sendo atualizado");
+    $("#vazioTxt").textContent = !base.length && ace ? "Os acessórios ainda estão sendo cadastrados. Pergunta no WhatsApp o que tem na loja." : ace ? "Nenhum acessório com esse filtro agora." : "Nenhum aparelho com esse filtro agora.";
     $("#vazio").hidden = l.length > 0;
     $("#grade").innerHTML = l.map((p, i) => {
       const f = (p.fotos || [])[0];
@@ -86,7 +96,8 @@
         <div class="card-foto">${img}<div class="badges">${badgesHTML(p)}</div></div>
         <div class="card-info">
           <h3>${U.esc(U.nome(p))}</h3>
-          <div class="sub">${U.esc(p.cor || "")}</div>
+          <div class="sub">${U.esc(ehAce(p) ? [p.tipo, p.marca, p.cor].filter(Boolean).join(" · ") : (p.cor || ""))}</div>
+          ${ehAce(p) && p.compativel ? `<div class="sub-tipo">Compatível: ${U.esc(p.compativel)}</div>` : ""}
           ${batHTML(p.bateria)}
           ${garHTML(p)}
           <div class="card-preco">${precoHTML(p)}</div>
@@ -121,10 +132,12 @@
     $("#mPontos").innerHTML = fotos.length > 1 ? fotos.map((_, i) => `<span class="${i ? "" : "ativo"}"></span>`).join("") : "";
     $("#mBadges").innerHTML = badgesHTML(p);
     $("#mTitulo").textContent = U.nome(p);
-    $("#mSub").textContent = [p.marca === "Apple" ? "" : p.marca, p.cor].filter(Boolean).join(" · ");
+    $("#mSub").textContent = ehAce(p) ? [p.tipo, p.cor].filter(Boolean).join(" · ") : [p.marca === "Apple" ? "" : p.marca, p.cor].filter(Boolean).join(" · ");
     $("#mPreco").innerHTML = precoHTML(p);
     const ficha = [
+      ["Tipo", ehAce(p) ? p.tipo : ""],
       ["Marca", p.marca],
+      ["Compatível com", ehAce(p) ? p.compativel : ""],
       ["Condição", p.condicao],
       ["Armazenamento", p.armazenamento],
       ["Cor", p.cor],
@@ -165,7 +178,10 @@
   }, { passive: true });
   $("#chips").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return;
-    if ("marca" in b.dataset) {
+    if ("tipo" in b.dataset) {
+      filtro.tipo = b.dataset.tipo;
+      document.querySelectorAll("#chipsAce .chip").forEach(c => c.classList.toggle("ativo", c === b));
+    } else if ("marca" in b.dataset) {
       filtro.marca = b.dataset.marca;
       document.querySelectorAll("#chips [data-marca]").forEach(c => c.classList.toggle("ativo", c === b));
       preencherModelos();
@@ -180,21 +196,47 @@
   $("#fOrdem").addEventListener("change", e => { filtro.ordem = e.target.value; render(); });
   $("#fBateria").addEventListener("change", e => { filtro.bateria = +e.target.value || 0; e.target.classList.toggle("ativo", !!filtro.bateria); render(); });
 
+  /* troca entre Celulares e Acessórios */
+  function montarFiltros() {
+    const ace = filtro.cat === "acessorio", base = daCat();
+    document.querySelectorAll("#cats .cat").forEach(c => c.classList.toggle("ativo", c.dataset.cat === filtro.cat));
+    $("#chipsCel").hidden = ace; $("#chipsAce").hidden = !ace;
+    $("#fModelo").hidden = ace;
+    // condição e marca: só mostra o que existe no estoque
+    document.querySelectorAll("#chipsCel [data-cond]").forEach(c => c.hidden = !base.some(p => p.condicao === c.dataset.cond));
+    const marcas = new Set(base.map(p => p.marca || "Apple"));
+    document.querySelectorAll("#chipsCel [data-marca]").forEach(c => { if (c.dataset.marca) c.hidden = !marcas.has(c.dataset.marca); });
+    // tipos de acessório que existem no estoque
+    const tipos = [...new Set(base.map(p => p.tipo).filter(Boolean))].sort((a, b) => (TIPOS.indexOf(a) + 1 || 99) - (TIPOS.indexOf(b) + 1 || 99));
+    $("#chipsAce").innerHTML = tipos.length ? `<button class="chip ${filtro.tipo ? "" : "ativo"}" data-tipo="">Todos</button>` + tipos.map(t => `<button class="chip ${filtro.tipo === t ? "ativo" : ""}" data-tipo="${U.esc(t)}">${U.esc(plural[t] || t)}</button>`).join("") : "";
+    // bateria só para celulares que tenham a % informada
+    const temBat = !ace && base.some(p => p.bateria != null && p.bateria !== "");
+    $("#fBateria").hidden = !temBat;
+    const ord = [["", "Ordenar"], ["menor", "Menor preço"], ["maior", "Maior preço"], ["recentes", "Chegaram agora"]];
+    if (temBat) ord.push(["bateria", "Bateria ↓"]);
+    if (!ord.some(o => o[0] === filtro.ordem)) filtro.ordem = "";
+    $("#fOrdem").innerHTML = ord.map(([v, t]) => `<option value="${v}" ${v === filtro.ordem ? "selected" : ""}>${t}</option>`).join("");
+    if (!ace) preencherModelos();
+  }
+  $("#cats").addEventListener("click", e => {
+    const b = e.target.closest(".cat"); if (!b || b.dataset.cat === filtro.cat) return;
+    filtro = { ...filtro, cat: b.dataset.cat, tipo: "", marca: "", cond: "", modelo: "", bateria: 0 };
+    document.querySelectorAll("#chipsCel .chip").forEach(c => c.classList.toggle("ativo", c.dataset.marca === ""));
+    $("#fBateria").value = ""; $("#fBateria").classList.remove("ativo");
+    montarFiltros(); render();
+  });
+
   async function iniciar() {
     const [rc, rp] = await Promise.allSettled([S.config(), S.listar()]);
     config = rc.status === "fulfilled" ? rc.value : {}; aplicarConfig();
     if (rp.status !== "fulfilled") { console.error(rp.reason); $("#contagem").textContent = "Não foi possível carregar o estoque agora."; $("#grade").innerHTML = ""; return; }
     produtos = rp.value;
-    // esconde filtros que não existem no estoque
-    document.querySelectorAll("#chips [data-cond]").forEach(c => c.hidden = !produtos.some(p => p.condicao === c.dataset.cond));
-    const marcas = new Set(produtos.map(p => p.marca || "Apple"));
-    document.querySelectorAll("#chips [data-marca]").forEach(c => { if (c.dataset.marca) c.hidden = !marcas.has(c.dataset.marca); });
-    // filtro de bateria só aparece se algum aparelho tiver a % informada
-    const temBat = produtos.some(p => p.bateria != null && p.bateria !== "");
-    $("#fBateria").hidden = !temBat;
-    if (!temBat) $("#fOrdem").querySelector('[value="bateria"]').remove();
-    preencherModelos(); render();
-    const m = location.hash.match(/^#p-(.+)$/); if (m) abrir(m[1]);
+    // link de um produto (#p-...) ou #acessorios abre direto na aba certa
+    const m = location.hash.match(/^#p-(.+)$/);
+    const alvo = m && produtos.find(x => String(x.id) === m[1]);
+    if ((alvo && ehAce(alvo)) || location.hash === "#acessorios") filtro.cat = "acessorio";
+    montarFiltros(); render();
+    if (alvo) abrir(alvo.id);
   }
   iniciar();
 })();

@@ -12,6 +12,19 @@
       "Redmi Note 15","Redmi Note 15 Pro","Redmi Note 15 Pro+","POCO C75","POCO M7","POCO X6 Pro","POCO X7","POCO X7 Pro","POCO F7","POCO F7 Pro",
       "Xiaomi 14T","Xiaomi 14T Pro","Xiaomi 15","Xiaomi 15 Ultra","Xiaomi 15T","Xiaomi 15T Pro"]
   };
+  const SUGESTOES_ACE = {
+    "Fone": ["AirPods 4","AirPods Pro 2","EarPods USB-C","EarPods Lightning","Redmi Buds 6","Redmi Buds 6 Play","JBL Tune 520BT","Fone Bluetooth"],
+    "Carregador": ["Carregador 20W USB-C","Carregador 35W USB-C duplo","Carregador Xiaomi 33W","Carregador Xiaomi 67W","Carregador MagSafe","Carregador veicular USB-C"],
+    "Cabo": ["Cabo USB-C para Lightning 1m","Cabo USB-C para USB-C 1m","Cabo USB-C para USB-C 2m","Cabo USB para Lightning","Cabo USB para USB-C"],
+    "Capinha": ["Capinha MagSafe transparente","Capinha de silicone","Capinha anti-impacto","Capinha carteira"],
+    "Película": ["Película 3D","Película de privacidade","Película de câmera"],
+    "Caixa de som": ["JBL Go 4","JBL Clip 5","JBL Flip 6","JBL Charge 5","Xiaomi Sound Pocket"],
+    "Microfone": ["Microfone de lapela sem fio","Microfone de lapela USB-C","Microfone de lapela Lightning"],
+    "Smartwatch": ["Apple Watch SE","Apple Watch Series 10","Redmi Watch 5","Xiaomi Smart Band 9"],
+    "Power bank": ["Power bank 10.000mAh","Power bank 20.000mAh","Bateria MagSafe"],
+    "Suporte": ["Suporte veicular","Suporte de mesa","Tripé com controle"],
+    "Outro": []
+  };
   const CORES = ["Preto","Branco","Azul","Rosa","Verde","Amarelo","Roxo","Vermelho","Cinza","Prateado","Dourado","Lilás","Meia-noite","Estelar","Grafite",
     "Titânio Natural","Titânio Preto","Titânio Branco","Titânio Azul","Titânio Deserto","Ultramarino","Laranja Cósmico","Azul Névoa","Azul Profundo"];
 
@@ -113,16 +126,16 @@
     $("#stValor").textContent = U.brl(valor).replace(",00", "");
 
     const q = filtro.busca.toLowerCase().trim();
-    const l = produtos.filter(p => (!filtro.st || p.status === filtro.st) && (!filtro.mc || (p.marca || "Apple") === filtro.mc) &&
-      (!q || [p.marca, p.modelo, p.armazenamento, p.cor, p.condicao].join(" ").toLowerCase().includes(q)));
+    const l = produtos.filter(p => (!filtro.st || p.status === filtro.st) && (!filtro.mc || (filtro.mc === "acessorio" ? p.categoria === "acessorio" : p.categoria !== "acessorio" && (p.marca || "Apple") === filtro.mc)) &&
+      (!q || [p.marca, p.modelo, p.tipo, p.compativel, p.armazenamento, p.cor, p.condicao].join(" ").toLowerCase().includes(q)));
     $("#listaVazia").hidden = l.length > 0;
     $("#lista").innerHTML = l.map(p => {
       const f = (p.fotos || [])[0];
       return `<div class="item ${p.status}" data-id="${p.id}">
         ${f ? `<img class="item-foto" data-acao="editar" src="${U.esc(U.mini(f, BASE))}" data-full="${U.esc(U.foto(f, BASE))}" alt="" loading="lazy" decoding="async" width="64" height="64">` : `<div class="item-foto" data-acao="editar"></div>`}
         <div class="item-info" data-acao="editar">
-          <h3>${p.destaque ? `<svg class="estrela" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="m12 2 3 6.6 7 .7-5.3 4.8 1.6 7L12 17.4 5.7 21.1l1.6-7L2 9.3l7-.7z"/></svg>` : ""}${U.esc(U.nome(p))}</h3>
-          <p>${U.esc([p.cor, p.condicao, p.bateria != null && p.bateria !== "" ? "bateria " + p.bateria + "%" : "", p.quantidade > 1 ? p.quantidade + " un." : ""].filter(Boolean).join(" · "))}</p>
+          <h3>${p.destaque ? `<svg class="estrela" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="m12 2 3 6.6 7 .7-5.3 4.8 1.6 7L12 17.4 5.7 21.1l1.6-7L2 9.3l7-.7z"/></svg>` : ""}${U.esc(U.nome(p))}${p.categoria === "acessorio" ? `<span class="tag-ace">${U.esc(p.tipo || "Acessório")}</span>` : ""}</h3>
+          <p>${U.esc([p.categoria === "acessorio" ? p.marca : "", p.cor, p.condicao, p.bateria != null && p.bateria !== "" ? "bateria " + p.bateria + "%" : "", p.quantidade > 1 ? p.quantidade + " un." : ""].filter(Boolean).join(" · "))}</p>
           <div class="item-preco">${p.preco ? U.brl(p.preco) : "Consulte"}</div>
           ${p.atualizado_por ? `<div class="quem-mexeu">por ${U.esc(nomeDe(p.atualizado_por))}</div>` : ""}
         </div>
@@ -186,17 +199,27 @@
   function setSeg(campo, valor) { $$(`.seg[data-campo="${campo}"] button`).forEach(b => b.classList.toggle("ativo", b.dataset.v === valor)); }
   function getSeg(campo) { const b = $(`.seg[data-campo="${campo}"] button.ativo`); return b ? b.dataset.v : null; }
   function listaModelos(marca) { $("#dlModelos").innerHTML = (MODELOS[marca] || []).map(m => `<option value="${m}">`).join(""); $("#gModelo").placeholder = marca === "Xiaomi" ? "Redmi Note 14 Pro" : "iPhone 15 Pro Max"; }
+  function listaAce(tipo) { const l = SUGESTOES_ACE[tipo] || []; $("#dlModelos").innerHTML = l.map(m => `<option value="${m}">`).join(""); $("#gModelo").placeholder = l[0] || "Nome do produto"; }
+  // celular x acessório: troca os campos do formulário
+  function aplicarCategoria(cat) {
+    $("#gaveta").dataset.cat = cat;
+    $("#gModeloLbl").textContent = cat === "acessorio" ? "Nome do produto *" : "Modelo *";
+    if (cat === "acessorio") listaAce(getSeg("tipo")); else listaModelos(getSeg("marca") || "Apple");
+  }
   $$(".seg[data-campo]").forEach(seg => seg.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     if (seg.dataset.campo === "armazenamento" && b.classList.contains("ativo")) { b.classList.remove("ativo"); return; }
     setSeg(seg.dataset.campo, b.dataset.v);
     if (seg.dataset.campo === "marca") listaModelos(b.dataset.v);
+    if (seg.dataset.campo === "tipo") listaAce(b.dataset.v);
+    if (seg.dataset.campo === "categoria") { aplicarCategoria(b.dataset.v); garantiaPadrao(getSeg("condicao")); if (b.dataset.v === "acessorio" && !editando) setSeg("condicao", "Novo"), garantiaPadrao("Novo"); }
     if (seg.dataset.campo === "condicao") garantiaPadrao(b.dataset.v);
   }));
 
   // seminovo já vem com 6 meses de garantia da loja (dá para mudar)
   function garantiaPadrao(cond) {
     const g = $("#gGar"), G = S.GARANTIA_SEMINOVO, atual = g.value.trim();
+    if (getSeg("categoria") === "acessorio") { if (atual === G) g.value = ""; return; }
     if (cond === "Seminovo" && (!atual || atual === "3 meses de garantia da loja")) g.value = G;
     else if (cond !== "Seminovo" && atual === G) g.value = "";
   }
@@ -204,16 +227,23 @@
   function abrirForm(p, duplicando) {
     editando = p && !duplicando ? p : null;
     $("#fProd").reset();
-    const d = p || { marca: filtro.mc || "Apple", condicao: "Seminovo", garantia: S.GARANTIA_SEMINOVO, status: "disponivel", parcelas: 12, quantidade: 1, fotos: [] };
+    const novoAce = !p && filtro.mc === "acessorio";
+    const d = p || (novoAce
+      ? { categoria: "acessorio", tipo: null, marca: "", condicao: "Novo", status: "disponivel", parcelas: 12, quantidade: 1, fotos: [] }
+      : { categoria: "celular", marca: filtro.mc || "Apple", condicao: "Seminovo", garantia: S.GARANTIA_SEMINOVO, status: "disponivel", parcelas: 12, quantidade: 1, fotos: [] });
+    const cat = d.categoria === "acessorio" ? "acessorio" : "celular";
     $("#gModelo").value = d.modelo || ""; $("#gCor").value = d.cor || "";
     $("#gPreco").value = d.preco != null ? String(d.preco).replace(".", ",") : "";
     $("#gPrecoDe").value = d.preco_antigo != null ? String(d.preco_antigo).replace(".", ",") : "";
     $("#gBat").value = d.bateria ?? ""; $("#gParc").value = d.parcelas ?? ""; $("#gGar").value = d.garantia || "";
     $("#gQtd").value = d.quantidade ?? 1; $("#gDesc").value = d.descricao || ""; $("#gDest").checked = !!d.destaque;
-    setSeg("marca", d.marca || "Apple"); listaModelos(d.marca || "Apple");
+    setSeg("categoria", cat); setSeg("tipo", d.tipo || "");
+    setSeg("marca", cat === "celular" ? (d.marca || "Apple") : "Apple");
+    $("#gMarcaAce").value = cat === "acessorio" ? (d.marca || "") : ""; $("#gCompat").value = d.compativel || "";
     setSeg("armazenamento", d.armazenamento || ""); setSeg("condicao", d.condicao || "Seminovo"); setSeg("status", d.status || "disponivel");
+    aplicarCategoria(cat);
     fotos = [...(d.fotos || [])]; renderFotos();
-    $("#gTitulo").textContent = editando ? "Editar aparelho" : duplicando ? "Duplicar aparelho" : "Novo aparelho";
+    $("#gTitulo").textContent = editando ? "Editar" : duplicando ? "Duplicar" : "Cadastrar";
     $("#gExcluir").hidden = !editando;
     $("#gQuem").textContent = editando && editando.atualizado_por ? "Última alteração por " + nomeDe(editando.atualizado_por) + (editando.atualizado_em ? " em " + new Date(editando.atualizado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "") : "";
     $("#gaveta").hidden = false; document.body.classList.add("travado");
@@ -259,11 +289,15 @@
   $("#fProd").addEventListener("submit", async e => {
     e.preventDefault();
     if (enviando) { toast("Aguarde as fotos terminarem de enviar"); return; }
-    if (!$("#gModelo").value.trim()) { toast("Preencha o modelo", true); $("#gModelo").focus(); return; }
-    const bat = int($("#gBat").value);
+    const ace = getSeg("categoria") === "acessorio";
+    if (ace && !getSeg("tipo")) { toast("Escolha o tipo de acessório", true); return; }
+    if (!$("#gModelo").value.trim()) { toast(ace ? "Preencha o nome do produto" : "Preencha o modelo", true); $("#gModelo").focus(); return; }
+    const bat = ace ? null : int($("#gBat").value);
     if (bat != null && (bat < 0 || bat > 100)) { toast("Bateria deve ser entre 0 e 100", true); return; }
     const dados = {
-      marca: getSeg("marca") || "Apple", modelo: $("#gModelo").value.trim(), armazenamento: getSeg("armazenamento"), cor: $("#gCor").value.trim() || null,
+      categoria: ace ? "acessorio" : "celular", tipo: ace ? getSeg("tipo") : null, compativel: ace ? ($("#gCompat").value.trim() || null) : null,
+      marca: ace ? ($("#gMarcaAce").value.trim() || "Outra") : (getSeg("marca") || "Apple"), modelo: $("#gModelo").value.trim(),
+      armazenamento: ace ? null : getSeg("armazenamento"), cor: $("#gCor").value.trim() || null,
       condicao: getSeg("condicao") || "Seminovo", status: getSeg("status") || "disponivel",
       preco: num($("#gPreco").value), preco_antigo: num($("#gPrecoDe").value), bateria: bat,
       parcelas: int($("#gParc").value), garantia: $("#gGar").value.trim() || null,
@@ -277,10 +311,10 @@
       await S.salvar(dados);
       antigas.forEach(u => S.removerFoto(u).catch(() => {}));
       fecharForm(true);
-      toast(editando ? "Aparelho atualizado" : "Aparelho cadastrado");
+      toast(editando ? "Atualizado" : ace ? "Acessório cadastrado" : "Aparelho cadastrado");
       await carregar();
     } catch (err) { toast("Não salvou: " + msgErro(err), true); }
-    finally { btn.disabled = false; btn.textContent = "Salvar aparelho"; }
+    finally { btn.disabled = false; btn.textContent = "Salvar"; }
   });
   $("#gExcluir").addEventListener("click", () => editando && excluir(editando));
 

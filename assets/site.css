@@ -163,3 +163,12 @@ body.travado{overflow:hidden}
 .card-zap:hover{background:#2fe072}
 .card.reservado .card-zap{background:#26262c;color:var(--tx)}
 @media (max-width:560px){.card-zap{font-size:13px;padding:10px 6px;margin-top:10px}}
+
+/* abas Celulares / Acessórios */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg2);border:1px solid var(--linha);padding:5px;border-radius:16px;margin-top:16px;max-width:460px}
+.cat{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border-radius:12px;color:var(--tx2);font-weight:600;font-size:15px;transition:.2s}
+.cat.ativo{background:var(--tx);color:#0a0a0c}
+.chips-grupo{display:contents}
+.chips-grupo[hidden]{display:none}
+.card-foto .sem-foto{background:radial-gradient(circle at 50% 40%,#242429,#151518)}
+.sub-tipo{color:var(--tx3);font-size:12.5px}
