@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WF Phone Store — iPhone e Xiaomi em Sertãozinho</title>
+<meta name="claude:search" content="Catálogo online escuro de uma loja de celulares iPhone e Xiaomi, com logo WF em destaque e cards de aparelhos com foto, preço e saúde da bateria. A pessoa filtra por modelo e condição, abre o detalhe de cada celular e chama a loja no WhatsApp. Parecido com uma vitrine de e-commerce estilo Apple.">
+<meta name="description" content="Catálogo de iPhone e Xiaomi novos e seminovos da WF Phone Store, em Sertãozinho - SP. Veja os aparelhos disponíveis e chame no WhatsApp.">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:title" content="WF Phone Store — iPhone e Xiaomi disponíveis">
+<meta property="og:description" content="iPhone e Xiaomi novos e seminovos com garantia. Veja o estoque e chame no WhatsApp.">
+<meta property="og:image" content="assets/favicon.png">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="preload" as="image" href="assets/logo.webp">
+<script src="assets/config.js"></script>
+<script>try{var u=(window.WF_CONFIG||{}).SUPABASE_URL;if(u){var l=document.createElement("link");l.rel="preconnect";l.href=u;l.crossOrigin="";document.head.appendChild(l)}}catch(e){}</script>
+</head>
+<body>
+
+<header class="topo">
+  <a href="#" class="topo-marca" aria-label="WF Phone Store"><img src="assets/logo-mark.webp" alt="WF" width="32" height="28"><span>Phone Store</span></a>
+  <nav class="topo-links">
+    <a id="lnkInsta" href="https://instagram.com/wfphonestore" target="_blank" rel="noopener" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a class="btn-zap-topo" data-zap href="#">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+      <span>WhatsApp</span>
+    </a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-brilho" aria-hidden="true"></div>
+  <img class="hero-logo" src="assets/logo.webp" alt="WF Phone Store" width="400" height="400" fetchpriority="high">
+  <h1>iPhone e Xiaomi<br><span>novos e seminovos em Sertãozinho</span></h1>
+  <p id="aviso" class="hero-aviso">Aparelhos revisados, com garantia e procedência.</p>
+  <a href="#catalogo" class="btn-hero">Ver aparelhos disponíveis
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </a>
+  <ul class="selos">
+    <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>Garantia</li>
+    <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Parcelamos no cartão</li>
+    <li><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>Aceitamos seu usado</li>
+  </ul>
+</section>
+
+<main id="catalogo" class="catalogo">
+  <div class="cat-topo">
+    <div>
+      <h2>Disponíveis agora</h2>
+      <p id="contagem" class="contagem">Carregando estoque…</p>
+    </div>
+  </div>
+
+  <div class="filtros">
+    <label class="busca">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="busca" type="search" placeholder="Buscar iPhone 15, Redmi, 256GB…" autocomplete="off">
+    </label>
+    <div class="chips" id="chips">
+      <button class="chip ativo" data-marca="">Todos</button>
+      <button class="chip" data-marca="Apple"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8a4.6 4.6 0 0 0-3.6-2c-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.8a4.9 4.9 0 0 0-4.1 2.5c-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.700-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3-2.5a10 10 0 0 0 1.4-2.8 4.4 4.4 0 0 1-2.7-4.1ZM14 5.1A4.4 4.4 0 0 0 15 2a4.5 4.5 0 0 0-2.9 1.5 4.2 4.2 0 0 0-1 3 3.7 3.7 0 0 0 2.9-1.4Z"/></svg>iPhone</button>
+      <button class="chip" data-marca="Xiaomi">Xiaomi</button>
+      <span class="chips-sep" aria-hidden="true"></span>
+      <button class="chip" data-cond="Novo">Novos</button>
+      <button class="chip" data-cond="Seminovo">Seminovos</button>
+      <button class="chip" data-cond="Vitrine">Vitrine</button>
+    </div>
+    <div class="selects">
+      <select id="fModelo" aria-label="Modelo"><option value="">Todos os modelos</option></select>
+      <select id="fOrdem" aria-label="Ordenar">
+        <option value="">Destaques</option>
+        <option value="menor">Menor preço</option>
+        <option value="maior">Maior preço</option>
+        <option value="recentes">Chegaram agora</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="grade" class="grade" aria-live="polite">
+    <div class="card esqueleto"></div><div class="card esqueleto"></div><div class="card esqueleto"></div><div class="card esqueleto"></div>
+  </div>
+  <div id="vazio" class="vazio" hidden>
+    <p>Nenhum aparelho com esse filtro agora.</p>
+    <a class="btn-zap" data-zap data-msg="Olá! Estou procurando um celular que não achei no catálogo. Vocês conseguem?" href="#">Pedir pelo WhatsApp</a>
+  </div>
+</main>
+
+<section class="faixa-usado">
+  <div>
+    <h3>Quer trocar de celular?</h3>
+    <p>Avaliamos o seu aparelho como parte do pagamento.</p>
+  </div>
+  <a class="btn-claro" data-zap data-msg="Olá! Quero avaliar meu celular como parte do pagamento." href="#">Avaliar meu celular</a>
+</section>
+
+<footer class="rodape">
+  <img src="assets/logo.webp" alt="WF Phone Store" class="rodape-logo" loading="lazy" width="400" height="400">
+  <p id="endereco">Sertãozinho - SP</p>
+  <div class="rodape-links">
+    <a id="lnkInsta2" href="https://instagram.com/wfphonestore" target="_blank" rel="noopener">@wfphonestore</a>
+    <a data-zap href="#">WhatsApp</a>
+  </div>
+  <p class="rodape-mini">Preços e disponibilidade podem mudar sem aviso. Confirme pelo WhatsApp.</p>
+  <a class="rodape-adm" href="admin/index.html">Área da loja</a>
+</footer>
+
+<a class="zap-flutuante" data-zap href="#" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+</a>
+
+<!-- Detalhe do aparelho -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-fundo" data-fechar></div>
+  <article class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="mTitulo">
+    <button class="modal-x" data-fechar aria-label="Fechar">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="galeria">
+      <div id="mFotos" class="galeria-trilho"></div>
+      <div id="mPontos" class="galeria-pontos"></div>
+    </div>
+    <div class="modal-info">
+      <div id="mBadges" class="badges"></div>
+      <h3 id="mTitulo"></h3>
+      <p id="mSub" class="sub"></p>
+      <div id="mPreco" class="preco-bloco"></div>
+      <ul id="mFicha" class="ficha"></ul>
+      <p id="mDesc" class="desc"></p>
+      <a id="mZap" class="btn-zap grande" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
+        Quero esse
+      </a>
+    </div>
+  </article>
+</div>
+
+<script src="assets/store.js"></script>
+<script src="assets/catalogo.js"></script>
+</body>
+</html>

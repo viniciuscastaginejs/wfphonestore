@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel — WF Phone Store</title>
+<meta name="claude:search" content="Painel administrativo escuro de uma loja de celulares iPhone e Xiaomi, com login, equipe e estoque. O dono cadastra funcionários, e a equipe cadastra aparelhos com fotos, preço, bateria e condição, marcando cada um como disponível, reservado ou vendido. Parecido com um painel de estoque de e-commerce.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="adm">
+
+<!-- LOGIN / PRIMEIRO ACESSO -->
+<section id="telaLogin" class="login" hidden>
+  <form id="fLogin" class="login-caixa">
+    <img src="../assets/logo.webp" alt="WF Phone Store" class="login-logo" width="400" height="400">
+    <h1 id="lTitulo">Painel da loja</h1>
+    <p id="lSub" class="login-sub">Entre para atualizar o estoque.</p>
+    <div id="avisoDemo" class="aviso-demo" hidden>
+      <b>Modo demonstração.</b> Os dados ficam só neste navegador.<br>Dono: <code>dono@wfphonestore.com</code> · senha <code id="senhaDemo"></code>
+    </div>
+    <label class="campo"><span>E-mail</span><input id="lEmail" name="email" type="email" autocomplete="username" required></label>
+    <label class="campo"><span>Senha</span><input id="lSenha" name="senha" type="password" autocomplete="current-password" required minlength="6"></label>
+    <label class="campo" id="campoConfirma" hidden><span>Repita a senha</span><input id="lSenha2" name="senha2" type="password" autocomplete="new-password" minlength="6"></label>
+    <p id="erroLogin" class="erro" hidden></p>
+    <p id="okLogin" class="ok-msg" hidden></p>
+    <button class="btn-pri" type="submit" id="lBotao">Entrar</button>
+    <div class="login-links">
+      <button id="btnModo" class="btn-link" type="button">Primeiro acesso? Criar minha senha</button>
+      <button id="btnEsqueci" class="btn-link" type="button">Esqueci minha senha</button>
+    </div>
+  </form>
+</section>
+
+<!-- PAINEL -->
+<div id="telaPainel" hidden>
+  <header class="adm-topo">
+    <div class="adm-marca"><img src="../assets/logo-mark.webp" alt="WF" width="30" height="26"><span>Painel</span></div>
+    <nav class="abas">
+      <button class="aba ativo" data-aba="estoque">Estoque</button>
+      <button class="aba so-dono" data-aba="equipe">Equipe</button>
+      <button class="aba" data-aba="config">Conta</button>
+    </nav>
+    <div class="adm-acoes">
+      <span id="quem" class="quem"></span>
+      <a href="../index.html" class="btn-sec peq" title="Abrir o catálogo">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Catálogo</span>
+      </a>
+      <button id="btnSair" class="btn-sec peq" title="Sair">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg><span>Sair</span>
+      </button>
+    </div>
+  </header>
+  <div id="faixaDemo" class="faixa-demo" hidden>Modo demonstração — conecte o Supabase em <code>assets/config.js</code> para salvar de verdade.</div>
+
+  <!-- ESTOQUE -->
+  <main id="abaEstoque" class="adm-main">
+    <div class="stats">
+      <div class="stat"><span>Disponíveis</span><b id="stDisp">0</b></div>
+      <div class="stat"><span>Reservados</span><b id="stRes">0</b></div>
+      <div class="stat"><span>Vendidos</span><b id="stVend">0</b></div>
+      <div class="stat"><span>Valor em estoque</span><b id="stValor">R$ 0</b></div>
+    </div>
+
+    <div class="barra">
+      <label class="busca"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="aBusca" type="search" placeholder="Buscar no estoque…"></label>
+      <div class="chips" id="aStatus">
+        <button class="chip ativo" data-st="">Todos</button>
+        <button class="chip" data-st="disponivel">Disponíveis</button>
+        <button class="chip" data-st="reservado">Reservados</button>
+        <button class="chip" data-st="vendido">Vendidos</button>
+        <span class="chips-sep" aria-hidden="true"></span>
+        <button class="chip" data-mc="Apple">iPhone</button>
+        <button class="chip" data-mc="Xiaomi">Xiaomi</button>
+      </div>
+      <button id="btnNovo" class="btn-pri">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Novo aparelho
+      </button>
+    </div>
+
+    <div id="lista" class="lista"></div>
+    <p id="listaVazia" class="lista-vazia" hidden>Nenhum aparelho aqui. Toque em <b>Novo aparelho</b> para cadastrar.</p>
+  </main>
+
+  <!-- EQUIPE (só dono) -->
+  <main id="abaEquipe" class="adm-main estreito" hidden>
+    <form id="fPessoa" class="bloco">
+      <h2>Adicionar pessoa</h2>
+      <p class="ajuda">Funcionário cadastra, edita e exclui aparelhos. Dono também gerencia a equipe e os dados da loja.</p>
+      <label class="campo"><span>Nome</span><input id="pNome" name="nome" placeholder="Ex: João" required autocomplete="off"></label>
+      <label class="campo"><span>E-mail</span><input id="pEmail" name="email" type="email" placeholder="joao@gmail.com" required autocomplete="off"></label>
+      <div class="campo"><span>Acesso</span>
+        <div class="seg" id="pPapel">
+          <button type="button" data-v="funcionario" class="ativo">Funcionário</button><button type="button" data-v="dono">Dono</button>
+        </div>
+      </div>
+      <label class="campo"><span>Senha inicial <small>(opcional)</small></span><input id="pSenha" name="senha" type="text" minlength="6" placeholder="mín. 6 caracteres" autocomplete="off"></label>
+      <p class="ajuda">Com senha, a conta já sai pronta e você manda o acesso para a pessoa. Sem senha, ela mesma cria em “Primeiro acesso” no login.</p>
+      <button class="btn-pri" type="submit" id="pBotao">Adicionar à equipe</button>
+    </form>
+    <div id="acessoPronto" class="bloco acesso" hidden>
+      <h2>Acesso criado</h2>
+      <pre id="acessoTexto"></pre>
+      <div class="linha-botoes"><button id="btnCopiar" class="btn-sec" type="button">Copiar acesso</button><a id="btnZapAcesso" class="btn-zap" target="_blank" rel="noopener" href="#">Enviar no WhatsApp</a></div>
+    </div>
+    <section class="bloco">
+      <h2>Equipe</h2>
+      <div id="listaEquipe" class="lista-equipe"></div>
+    </section>
+  </main>
+
+  <!-- CONTA / LOJA -->
+  <main id="abaConfig" class="adm-main estreito" hidden>
+    <form id="fConfig" class="bloco so-dono">
+      <h2>Dados da loja</h2>
+      <p class="ajuda">Aparecem no catálogo e nos botões de WhatsApp.</p>
+      <label class="campo"><span>WhatsApp da loja</span><input id="cZap" name="whatsapp" inputmode="tel" placeholder="(16) 99999-9999"></label>
+      <label class="campo"><span>Instagram</span><input id="cInsta" name="instagram" placeholder="wfphonestore"></label>
+      <label class="campo"><span>Endereço / cidade</span><input id="cEnd" name="endereco" placeholder="Rua…, Centro — Sertãozinho - SP"></label>
+      <label class="campo"><span>Frase de destaque (topo do site)</span><input id="cAviso" name="aviso" maxlength="120"></label>
+      <button class="btn-pri" type="submit">Salvar dados</button>
+    </form>
+    <form id="fSenha" class="bloco">
+      <h2>Minha conta</h2>
+      <p id="minhaConta" class="ajuda"></p>
+      <label class="campo"><span>Nova senha</span><input id="novaSenha" name="nova" type="password" minlength="6" autocomplete="new-password" required></label>
+      <button class="btn-sec" type="submit">Trocar senha</button>
+    </form>
+  </main>
+</div>
+
+<!-- FORMULÁRIO DO APARELHO -->
+<div id="gaveta" class="gaveta" hidden>
+  <div class="gaveta-fundo" data-fechar></div>
+  <form id="fProd" class="gaveta-caixa" novalidate>
+    <header class="gaveta-topo">
+      <h2 id="gTitulo">Novo aparelho</h2>
+      <button type="button" class="modal-x estatico" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="gaveta-corpo">
+      <div class="campo"><span>Marca</span>
+        <div class="seg" data-campo="marca">
+          <button type="button" data-v="Apple">iPhone</button><button type="button" data-v="Xiaomi">Xiaomi</button>
+        </div>
+      </div>
+
+      <div class="campo"><span>Fotos <small>(a primeira é a capa · o painel já deixa leve)</small></span>
+        <div id="gFotos" class="fotos-grade"></div>
+        <label class="foto-add">
+          <input id="gArquivo" type="file" accept="image/*" multiple hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>
+          <span>Adicionar fotos</span>
+        </label>
+      </div>
+
+      <label class="campo"><span>Modelo *</span>
+        <input id="gModelo" name="modelo" list="dlModelos" placeholder="iPhone 15 Pro Max" required autocomplete="off"></label>
+      <datalist id="dlModelos"></datalist>
+
+      <div class="campo"><span>Armazenamento</span>
+        <div class="seg" data-campo="armazenamento">
+          <button type="button" data-v="64GB">64GB</button><button type="button" data-v="128GB">128GB</button><button type="button" data-v="256GB">256GB</button><button type="button" data-v="512GB">512GB</button><button type="button" data-v="1TB">1TB</button>
+        </div>
+      </div>
+
+      <label class="campo"><span>Cor</span><input id="gCor" name="cor" list="dlCores" placeholder="Preto" autocomplete="off"></label>
+      <datalist id="dlCores"></datalist>
+
+      <div class="campo"><span>Condição</span>
+        <div class="seg" data-campo="condicao">
+          <button type="button" data-v="Novo">Novo</button><button type="button" data-v="Seminovo">Seminovo</button><button type="button" data-v="Vitrine">Vitrine</button>
+        </div>
+      </div>
+
+      <div class="linha2">
+        <label class="campo"><span>Preço (R$)</span><input id="gPreco" name="preco" inputmode="decimal" placeholder="vazio = Consulte"></label>
+        <label class="campo"><span>Preço "de" (riscado)</span><input id="gPrecoDe" name="preco_antigo" inputmode="decimal" placeholder="opcional"></label>
+      </div>
+      <div class="linha2">
+        <label class="campo"><span>Saúde da bateria (%)</span><input id="gBat" name="bateria" type="number" min="0" max="100" inputmode="numeric" placeholder="ex: 92"></label>
+        <label class="campo"><span>Parcelas no cartão</span><input id="gParc" name="parcelas" type="number" min="1" max="24" inputmode="numeric" placeholder="12"></label>
+      </div>
+      <div class="linha2">
+        <label class="campo"><span>Garantia</span><input id="gGar" name="garantia" list="dlGarantia" placeholder="3 meses de garantia da loja"></label>
+        <label class="campo"><span>Quantidade</span><input id="gQtd" name="quantidade" type="number" min="0" inputmode="numeric" value="1"></label>
+      </div>
+      <datalist id="dlGarantia"><option>3 meses de garantia da loja</option><option>6 meses de garantia da loja</option><option>1 ano de garantia Apple</option><option>Garantia de fábrica</option></datalist>
+
+      <div class="campo"><span>Status</span>
+        <div class="seg st" data-campo="status">
+          <button type="button" data-v="disponivel">Disponível</button><button type="button" data-v="reservado">Reservado</button><button type="button" data-v="vendido">Vendido</button>
+        </div>
+      </div>
+
+      <label class="campo"><span>Detalhes</span><textarea id="gDesc" name="descricao" rows="3" placeholder="Ex: acompanha caixa e cabo, sem marcas de uso, 8GB de RAM…"></textarea></label>
+
+      <label class="check"><input id="gDest" name="destaque" type="checkbox"><span>Mostrar entre os primeiros (destaque)</span></label>
+      <p id="gQuem" class="ajuda"></p>
+    </div>
+    <footer class="gaveta-rodape">
+      <button type="button" id="gExcluir" class="btn-perigo" hidden>Excluir</button>
+      <button type="submit" class="btn-pri" id="gSalvar">Salvar aparelho</button>
+    </footer>
+  </form>
+</div>
+
+<div id="dlgConfirma" class="dlg" hidden>
+  <div class="dlg-caixa" role="alertdialog" aria-modal="true">
+    <h3></h3><p></p>
+    <div class="dlg-botoes"><button class="btn-sec" data-r="0">Cancelar</button><button class="btn-perigo cheio" data-r="1">Confirmar</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/config.js"></script>
+<script src="../assets/store.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
