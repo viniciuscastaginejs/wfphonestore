@@ -63,6 +63,28 @@
     if (!S.real) { $("#avisoDemo").hidden = false; $("#faixaDemo").hidden = false; $("#senhaDemo").textContent = (window.WF_CONFIG || {}).SENHA_DEMO || "wf2026"; }
     let p = null;
     try { p = await S.perfil(); } catch (e) { console.warn(e); }
+    const link = S.linkSenha;
+    if (link && link.startsWith("erro:")) {
+      $("#telaLogin").hidden = false;
+      $("#erroLogin").textContent = "O link do e-mail expirou ou já foi usado. Peça ao dono da loja um novo convite.";
+      $("#erroLogin").hidden = false; return;
+    }
+    // veio pelo link do e-mail (convite ou redefinição): primeiro cria a senha
+    if (link && p && p.papel) {
+      $("#telaSenha").hidden = false;
+      $("#nsSub").textContent = `Olá${p.nome ? ", " + p.nome.split(" ")[0] : ""}! Crie a senha que você vai usar para entrar no painel (${p.email}).`;
+      $("#fNovaSenha").onsubmit = async e => {
+        e.preventDefault();
+        const a = $("#nsSenha").value, b = $("#nsSenha2").value, btn = $("#nsBotao");
+        $("#nsErro").hidden = true;
+        if (a !== b) { $("#nsErro").textContent = "As senhas não são iguais."; $("#nsErro").hidden = false; return; }
+        btn.disabled = true; btn.textContent = "Salvando…";
+        try { await S.trocarSenha(a); $("#telaSenha").hidden = true; try { history.replaceState(null, "", location.pathname); } catch (x) {} toast("Senha criada!"); entrarNoPainel(p); }
+        catch (err) { $("#nsErro").textContent = msgErro(err); $("#nsErro").hidden = false; }
+        finally { btn.disabled = false; btn.textContent = "Salvar senha e entrar"; }
+      };
+      return;
+    }
     if (p && p.papel) entrarNoPainel(p);
     else { if (p && S.real) await S.sair(); $("#telaLogin").hidden = false; }
   }

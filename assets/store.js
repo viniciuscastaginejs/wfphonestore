@@ -4,6 +4,8 @@
   const URL_SB = (CFG.SUPABASE_URL || "").replace(/\/+$/, ""), KEY = CFG.SUPABASE_KEY || "";
   const REAL = !!(URL_SB && KEY);
   // o catálogo não carrega a biblioteca do Supabase (fica mais rápido); o painel carrega
+  // link de convite / redefinição do Supabase (#...type=invite|recovery) — lido antes do cliente limpar a URL
+  const LINK_SENHA = (() => { const h = location.hash || "", t = h.match(/type=(invite|recovery|signup)/), e = h.match(/error_description=([^&]+)/); return t ? t[1] : e ? "erro:" + decodeURIComponent(e[1].replace(/\+/g, " ")) : null; })();
   const sb = REAL && window.supabase ? window.supabase.createClient(URL_SB, KEY) : null;
 
   const LS_P = "wf_demo_produtos_v4", LS_C = "wf_demo_config", LS_S = "wf_demo_sessao_v2", LS_E = "wf_demo_equipe";
@@ -51,6 +53,7 @@
 
   const Store = {
     real: REAL,
+    linkSenha: LINK_SENHA,
     sessaoAtual: null,
 
     async listar({ todos = false } = {}) {
