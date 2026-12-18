@@ -148,3 +148,6 @@ button{cursor:pointer;background:none;border:0}
 body.travado{overflow:hidden}
 .rodape-adm{display:inline-block;margin-top:14px;color:var(--tx3);font-size:12px;text-decoration:underline;text-underline-offset:3px}
 .card-foto img{opacity:0;transition:opacity .35s,transform .5s}.card-foto img.ok{opacity:1}
+/* logos sempre na proporção certa */
+.hero-logo,.rodape-logo,.login-logo{height:auto!important;aspect-ratio:400/399;object-fit:contain}
+.topo-marca img,.adm-marca img{width:auto!important;aspect-ratio:400/354;object-fit:contain}
