@@ -6,14 +6,15 @@
   // o catálogo não carrega a biblioteca do Supabase (fica mais rápido); o painel carrega
   const sb = REAL && window.supabase ? window.supabase.createClient(URL_SB, KEY) : null;
 
-  const LS_P = "wf_demo_produtos_v2", LS_C = "wf_demo_config", LS_S = "wf_demo_sessao_v2", LS_E = "wf_demo_equipe";
+  const LS_P = "wf_demo_produtos_v3", LS_C = "wf_demo_config", LS_S = "wf_demo_sessao_v2", LS_E = "wf_demo_equipe";
 
+  const GARANTIA_SEMINOVO = "6 meses de garantia da loja";
   const SEED = [
     { marca: "Apple", modelo: "iPhone 16", armazenamento: "128GB", cor: "Preto", condicao: "Seminovo", bateria: 100, fotos: ["assets/img/iphone16-preto.webp"], destaque: true, ordem: 1 },
     { marca: "Apple", modelo: "iPhone 16", armazenamento: "128GB", cor: "Branco", condicao: "Seminovo", bateria: 100, fotos: ["assets/img/iphone16-branco.webp"], destaque: true, ordem: 2 },
     { marca: "Xiaomi", modelo: "Xiaomi 15", armazenamento: "256GB", cor: "Rosa", condicao: "Novo", bateria: null, fotos: ["assets/img/xiaomi15-rosa.webp"], destaque: false, ordem: 3, garantia: "Garantia de fábrica" },
     { marca: "Xiaomi", modelo: "Redmi 15C", armazenamento: "256GB", cor: "Azul", condicao: "Novo", bateria: null, fotos: ["assets/img/redmi-azul.webp"], destaque: false, ordem: 4, garantia: "Garantia de fábrica" }
-  ].map(p => ({ preco: null, preco_antigo: null, parcelas: 12, garantia: "3 meses de garantia da loja", descricao: "", status: "disponivel", quantidade: 1, ...p }));
+  ].map(p => ({ preco: null, preco_antigo: null, parcelas: 12, garantia: p.condicao === "Seminovo" ? GARANTIA_SEMINOVO : null, descricao: "", status: "disponivel", quantidade: 1, ...p }));
   const CONFIG_PADRAO = { whatsapp: CFG.WHATSAPP_PADRAO || "", instagram: "wfphonestore", endereco: "Sertãozinho - SP",
     aviso: "Aparelhos revisados, com garantia e procedência." };
   const EQUIPE_DEMO = [{ email: "dono@wfphonestore.com", nome: "Dono da loja", papel: "dono", senha: CFG.SENHA_DEMO || "wf2026" }];
@@ -247,6 +248,7 @@
   };
 
   /* ---------- utilidades compartilhadas ---------- */
+  Store.GARANTIA_SEMINOVO = GARANTIA_SEMINOVO;
   Store.util = {
     brl(v) { return v == null || v === "" ? "" : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); },
     foto(src, base = "") { if (!src) return ""; return /^(https?:|data:|blob:)/.test(src) ? src : base + src; },

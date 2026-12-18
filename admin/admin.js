@@ -191,12 +191,20 @@
     if (seg.dataset.campo === "armazenamento" && b.classList.contains("ativo")) { b.classList.remove("ativo"); return; }
     setSeg(seg.dataset.campo, b.dataset.v);
     if (seg.dataset.campo === "marca") listaModelos(b.dataset.v);
+    if (seg.dataset.campo === "condicao") garantiaPadrao(b.dataset.v);
   }));
+
+  // seminovo já vem com 6 meses de garantia da loja (dá para mudar)
+  function garantiaPadrao(cond) {
+    const g = $("#gGar"), G = S.GARANTIA_SEMINOVO, atual = g.value.trim();
+    if (cond === "Seminovo" && (!atual || atual === "3 meses de garantia da loja")) g.value = G;
+    else if (cond !== "Seminovo" && atual === G) g.value = "";
+  }
 
   function abrirForm(p, duplicando) {
     editando = p && !duplicando ? p : null;
     $("#fProd").reset();
-    const d = p || { marca: filtro.mc || "Apple", condicao: "Seminovo", status: "disponivel", parcelas: 12, quantidade: 1, fotos: [] };
+    const d = p || { marca: filtro.mc || "Apple", condicao: "Seminovo", garantia: S.GARANTIA_SEMINOVO, status: "disponivel", parcelas: 12, quantidade: 1, fotos: [] };
     $("#gModelo").value = d.modelo || ""; $("#gCor").value = d.cor || "";
     $("#gPreco").value = d.preco != null ? String(d.preco).replace(".", ",") : "";
     $("#gPrecoDe").value = d.preco_antigo != null ? String(d.preco_antigo).replace(".", ",") : "";

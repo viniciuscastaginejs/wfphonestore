@@ -18,7 +18,7 @@ create table if not exists public.produtos (
   preco          numeric(10,2),                 -- vazio = "Consulte"
   preco_antigo   numeric(10,2),                 -- preço "de" riscado (opcional)
   parcelas       int  default 12,               -- "em até 12x no cartão"
-  garantia       text,                          -- ex: 3 meses de garantia da loja
+  garantia       text,                          -- ex: 6 meses de garantia da loja
   descricao      text,
   fotos          text[] not null default '{}',  -- 1ª foto = capa
   status         text not null default 'disponivel'
@@ -156,9 +156,9 @@ create policy "fotos admin apaga" on storage.objects
 -- 6) APARELHOS DE EXEMPLO (pode apagar depois pelo /admin) -------------
 insert into public.produtos (marca, modelo, armazenamento, cor, condicao, bateria, preco, parcelas, garantia, descricao, fotos, destaque, ordem)
 select * from (values
-  ('Apple', 'iPhone 16', '128GB', 'Preto',  'Seminovo', 100, null::numeric, 12, '3 meses de garantia da loja',
+  ('Apple', 'iPhone 16', '128GB', 'Preto',  'Seminovo', 100, null::numeric, 12, '6 meses de garantia da loja',
    'Aparelho na caixa, sem marcas de uso.', array['assets/img/iphone16-preto.webp'],  true, 1),
-  ('Apple', 'iPhone 16', '128GB', 'Branco', 'Seminovo', 100, null::numeric, 12, '3 meses de garantia da loja',
+  ('Apple', 'iPhone 16', '128GB', 'Branco', 'Seminovo', 100, null::numeric, 12, '6 meses de garantia da loja',
    'Aparelho na caixa, sem marcas de uso.', array['assets/img/iphone16-branco.webp'], true, 2)
 ) v
 where not exists (select 1 from public.produtos);

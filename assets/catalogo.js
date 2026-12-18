@@ -36,6 +36,12 @@
     return `<span class="bat"><i><b style="width:calc(${Math.max(8, b)}% - 2px);background:${BAT_COR(b)}"></b></i>Bateria ${b}%</span>`;
   }
 
+  function garHTML(p) {
+    const g = p.garantia || (p.condicao === "Seminovo" ? S.GARANTIA_SEMINOVO : "");
+    if (!g) return "";
+    return `<span class="gar"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>${U.esc(g.replace(/ da loja$/i, ""))}</span>`;
+  }
+
   function filtrados() {
     const q = filtro.busca.trim().toLowerCase();
     let l = produtos.filter(p =>
@@ -76,6 +82,7 @@
           <h3>${U.esc(U.nome(p))}</h3>
           <div class="sub">${U.esc(p.cor || "")}</div>
           ${batHTML(p.bateria)}
+          ${garHTML(p)}
           <div class="card-preco">${precoHTML(p)}</div>
         </div>
       </button>`;
@@ -112,7 +119,7 @@
       ["Armazenamento", p.armazenamento],
       ["Cor", p.cor],
       ["Saúde da bateria", p.bateria != null && p.bateria !== "" ? p.bateria + "%" : ""],
-      ["Garantia", p.garantia],
+      ["Garantia", p.garantia || (p.condicao === "Seminovo" ? S.GARANTIA_SEMINOVO : "")],
       ["Disponibilidade", p.status === "reservado" ? "Reservado" : (p.quantidade > 1 ? `${p.quantidade} unidades` : "Pronta entrega")]
     ].filter(x => x[1]);
     $("#mFicha").innerHTML = ficha.map(([k, v]) => `<li><span>${k}</span><span>${U.esc(v)}</span></li>`).join("");
