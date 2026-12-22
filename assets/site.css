@@ -172,3 +172,4 @@ body.travado{overflow:hidden}
 .chips-grupo[hidden]{display:none}
 .card-foto .sem-foto{background:radial-gradient(circle at 50% 40%,#242429,#151518)}
 .sub-tipo{color:var(--tx3);font-size:12.5px}
+.badge.premium{background:linear-gradient(135deg,#f3d58a,#c9a24a);color:#2a1e00;border-color:#e6c46e}

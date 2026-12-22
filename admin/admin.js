@@ -16,7 +16,8 @@
     "Fone": ["AirPods 4","AirPods Pro 2","EarPods USB-C","EarPods Lightning","Redmi Buds 6","Redmi Buds 6 Play","JBL Tune 520BT","Fone Bluetooth"],
     "Carregador": ["Carregador 20W USB-C","Carregador 35W USB-C duplo","Carregador Xiaomi 33W","Carregador Xiaomi 67W","Carregador MagSafe","Carregador veicular USB-C"],
     "Cabo": ["Cabo USB-C para Lightning 1m","Cabo USB-C para USB-C 1m","Cabo USB-C para USB-C 2m","Cabo USB para Lightning","Cabo USB para USB-C"],
-    "Capinha": ["Capinha MagSafe transparente","Capinha de silicone","Capinha anti-impacto","Capinha carteira"],
+    "Cases": ["Case transparente","Case de silicone","Case anti-impacto","Case colorida","Case carteira"],
+    "Cases Premium": ["Case MagSafe transparente","Case MagSafe de silicone","Case de couro","Case anti-impacto premium","Case com proteção de câmera"],
     "Película": ["Película 3D","Película de privacidade","Película de câmera"],
     "Caixa de som": ["JBL Go 4","JBL Clip 5","JBL Flip 6","JBL Charge 5","Xiaomi Sound Pocket"],
     "Microfone": ["Microfone de lapela sem fio","Microfone de lapela USB-C","Microfone de lapela Lightning"],
@@ -293,7 +294,7 @@
     if (bat != null && (bat < 0 || bat > 100)) { toast("Bateria deve ser entre 0 e 100", true); return; }
     const dados = {
       categoria: ace ? "acessorio" : "celular", tipo: ace ? getSeg("tipo") : null, compativel: ace ? ($("#gCompat").value.trim() || null) : null,
-      marca: ace ? ($("#gMarcaAce").value.trim() || "Outra") : (getSeg("marca") || "Apple"), modelo: $("#gModelo").value.trim(),
+      marca: ace ? $("#gMarcaAce").value.trim() : (getSeg("marca") || "Apple"), modelo: $("#gModelo").value.trim(),
       armazenamento: ace ? null : getSeg("armazenamento"), cor: $("#gCor").value.trim() || null,
       condicao: getSeg("condicao") || "Seminovo", status: getSeg("status") || "disponivel",
       preco: num($("#gPreco").value), preco_antigo: num($("#gPrecoDe").value), bateria: bat,

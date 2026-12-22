@@ -5,8 +5,8 @@
   const ehAce = p => p.categoria === "acessorio";
   const daCat = () => produtos.filter(p => (ehAce(p) ? "acessorio" : "celular") === filtro.cat);
   // ordem em que os tipos de acessório aparecem nos filtros
-  const TIPOS = ["Fone", "Carregador", "Cabo", "Capinha", "Película", "Caixa de som", "Microfone", "Smartwatch", "Power bank", "Suporte", "Outro"];
-  const plural = { "Fone": "Fones", "Carregador": "Carregadores", "Cabo": "Cabos", "Capinha": "Capinhas", "Película": "Películas", "Caixa de som": "Caixas de som", "Microfone": "Microfones", "Smartwatch": "Smartwatches", "Power bank": "Power banks", "Suporte": "Suportes", "Outro": "Outros" };
+  const TIPOS = ["Cases", "Cases Premium", "Fone", "Carregador", "Cabo", "Capinha", "Película", "Caixa de som", "Microfone", "Smartwatch", "Power bank", "Suporte", "Outro"];
+  const plural = { "Cases": "Cases", "Cases Premium": "Cases Premium", "Fone": "Fones", "Carregador": "Carregadores", "Cabo": "Cabos", "Capinha": "Capinhas", "Película": "Películas", "Caixa de som": "Caixas de som", "Microfone": "Microfones", "Smartwatch": "Smartwatches", "Power bank": "Power banks", "Suporte": "Suportes", "Outro": "Outros" };
   // aparelho novo sem % informada conta como 100%
   const bat = p => (p.bateria != null && p.bateria !== "") ? +p.bateria : (p.condicao === "Novo" ? 100 : null);
 
@@ -38,6 +38,7 @@
   }
   function badgesHTML(p) {
     const b = [`<span class="badge ${p.condicao === "Novo" ? "novo" : ""}">${U.esc(p.condicao)}</span>`];
+    if (p.tipo === "Cases Premium") b.push(`<span class="badge premium">Premium</span>`);
     if (p.status === "reservado") b.push(`<span class="badge reservado">Reservado</span>`);
     else if (p.preco_antigo && p.preco && +p.preco_antigo > +p.preco) b.push(`<span class="badge oferta">Oferta</span>`);
     return b.join("");
@@ -96,7 +97,7 @@
         <div class="card-foto">${img}<div class="badges">${badgesHTML(p)}</div></div>
         <div class="card-info">
           <h3>${U.esc(U.nome(p))}</h3>
-          <div class="sub">${U.esc(ehAce(p) ? [p.tipo, p.marca, p.cor].filter(Boolean).join(" · ") : (p.cor || ""))}</div>
+          <div class="sub">${U.esc(ehAce(p) ? [p.tipo, p.marca === "Outra" ? "" : p.marca, p.cor].filter(Boolean).join(" · ") : (p.cor || ""))}</div>
           ${ehAce(p) && p.compativel ? `<div class="sub-tipo">Compatível: ${U.esc(p.compativel)}</div>` : ""}
           ${batHTML(p.bateria)}
           ${garHTML(p)}
@@ -136,7 +137,7 @@
     $("#mPreco").innerHTML = precoHTML(p);
     const ficha = [
       ["Tipo", ehAce(p) ? p.tipo : ""],
-      ["Marca", p.marca],
+      ["Marca", p.marca === "Outra" ? "" : p.marca],
       ["Compatível com", ehAce(p) ? p.compativel : ""],
       ["Condição", p.condicao],
       ["Armazenamento", p.armazenamento],
