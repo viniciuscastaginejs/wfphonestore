@@ -30,6 +30,8 @@
     "Titânio Natural","Titânio Preto","Titânio Branco","Titânio Azul","Titânio Deserto","Ultramarino","Laranja Cósmico","Azul Névoa","Azul Profundo"];
 
   /* ---------- utilidades ---------- */
+  // cases ficam no banco como acessório (tipo "Cases" / "Cases Premium"), mas têm aba própria
+  const grupo = p => p.categoria !== "acessorio" ? "celular" : /^Cases/.test(p.tipo || "") ? "case" : "acessorio";
   function toast(msg, erro) {
     const t = $("#toast"); t.textContent = msg; t.className = "toast" + (erro ? " erro" : ""); t.hidden = false;
     clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, erro ? 5000 : 2600);
@@ -124,7 +126,7 @@
     $("#stValor").textContent = U.brl(valor).replace(",00", "");
 
     const q = filtro.busca.toLowerCase().trim();
-    const l = produtos.filter(p => (!filtro.st || p.status === filtro.st) && (!filtro.mc || (filtro.mc === "acessorio" ? p.categoria === "acessorio" : p.categoria !== "acessorio" && (p.marca || "Apple") === filtro.mc)) &&
+    const l = produtos.filter(p => (!filtro.st || p.status === filtro.st) && (!filtro.mc || (filtro.mc === "acessorio" || filtro.mc === "case" ? grupo(p) === filtro.mc : grupo(p) === "celular" && (p.marca || "Apple") === filtro.mc)) &&
       (!q || [p.marca, p.modelo, p.tipo, p.compativel, p.armazenamento, p.cor, p.condicao].join(" ").toLowerCase().includes(q)));
     $("#listaVazia").hidden = l.length > 0;
     $("#lista").innerHTML = l.map(p => {
@@ -201,23 +203,29 @@
   // celular x acessório: troca os campos do formulário
   function aplicarCategoria(cat) {
     $("#gaveta").dataset.cat = cat;
-    $("#gModeloLbl").textContent = cat === "acessorio" ? "Nome do produto *" : "Modelo *";
-    if (cat === "acessorio") listaAce(getSeg("tipo")); else listaModelos(getSeg("marca") || "Apple");
+    $("#gModeloLbl").textContent = cat === "acessorio" ? "Nome do produto *" : cat === "case" ? "Nome da case *" : "Modelo *";
+    $("#gCompatLbl").textContent = cat === "case" ? "Para qual celular" : "Compatível com";
+    $("#gCompat").placeholder = cat === "case" ? "iPhone 16 Pro" : "iPhone 15 / USB-C…";
+    if (cat === "acessorio") listaAce(getSeg("tipo")); else if (cat === "case") listaAce(getSeg("linha") || "Cases"); else listaModelos(getSeg("marca") || "Apple");
   }
   $$(".seg[data-campo]").forEach(seg => seg.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     if (seg.dataset.campo === "armazenamento" && b.classList.contains("ativo")) { b.classList.remove("ativo"); return; }
     setSeg(seg.dataset.campo, b.dataset.v);
     if (seg.dataset.campo === "marca") listaModelos(b.dataset.v);
-    if (seg.dataset.campo === "tipo") listaAce(b.dataset.v);
-    if (seg.dataset.campo === "categoria") { aplicarCategoria(b.dataset.v); garantiaPadrao(getSeg("condicao")); if (b.dataset.v === "acessorio" && !editando) setSeg("condicao", "Novo"), garantiaPadrao("Novo"); }
+    if (seg.dataset.campo === "tipo" || seg.dataset.campo === "linha") listaAce(b.dataset.v);
+    if (seg.dataset.campo === "categoria") {
+      if (b.dataset.v === "case" && !getSeg("linha")) setSeg("linha", "Cases");
+      aplicarCategoria(b.dataset.v); garantiaPadrao(getSeg("condicao"));
+      if (b.dataset.v !== "celular" && !editando) setSeg("condicao", "Novo"), garantiaPadrao("Novo");
+    }
     if (seg.dataset.campo === "condicao") garantiaPadrao(b.dataset.v);
   }));
 
   // seminovo já vem com 6 meses de garantia da loja (dá para mudar)
   function garantiaPadrao(cond) {
     const g = $("#gGar"), G = S.GARANTIA_SEMINOVO, atual = g.value.trim();
-    if (getSeg("categoria") === "acessorio") { if (atual === G) g.value = ""; return; }
+    if (getSeg("categoria") !== "celular") { if (atual === G) g.value = ""; return; }
     if (cond === "Seminovo" && (!atual || atual === "3 meses de garantia da loja")) g.value = G;
     else if (cond !== "Seminovo" && atual === G) g.value = "";
   }
@@ -225,19 +233,19 @@
   function abrirForm(p, duplicando) {
     editando = p && !duplicando ? p : null;
     $("#fProd").reset();
-    const novoAce = !p && filtro.mc === "acessorio";
+    const novoAce = !p && (filtro.mc === "acessorio" || filtro.mc === "case");
     const d = p || (novoAce
-      ? { categoria: "acessorio", tipo: null, marca: "", condicao: "Novo", status: "disponivel", parcelas: 12, quantidade: 1, fotos: [] }
+      ? { categoria: "acessorio", tipo: filtro.mc === "case" ? "Cases" : null, marca: "", condicao: "Novo", status: "disponivel", parcelas: 12, quantidade: 1, fotos: [] }
       : { categoria: "celular", marca: filtro.mc || "Apple", condicao: "Seminovo", garantia: S.GARANTIA_SEMINOVO, status: "disponivel", parcelas: 12, quantidade: 1, fotos: [] });
-    const cat = d.categoria === "acessorio" ? "acessorio" : "celular";
+    const cat = grupo(d);
     $("#gModelo").value = d.modelo || ""; $("#gCor").value = d.cor || "";
     $("#gPreco").value = d.preco != null ? String(d.preco).replace(".", ",") : "";
     $("#gPrecoDe").value = d.preco_antigo != null ? String(d.preco_antigo).replace(".", ",") : "";
     $("#gBat").value = d.bateria ?? ""; $("#gParc").value = d.parcelas ?? ""; $("#gGar").value = d.garantia || "";
     $("#gQtd").value = d.quantidade ?? 1; $("#gDesc").value = d.descricao || ""; $("#gDest").checked = !!d.destaque;
-    setSeg("categoria", cat); setSeg("tipo", d.tipo || "");
+    setSeg("categoria", cat); setSeg("tipo", cat === "acessorio" ? (d.tipo || "") : ""); setSeg("linha", cat === "case" ? d.tipo : "Cases");
     setSeg("marca", cat === "celular" ? (d.marca || "Apple") : "Apple");
-    $("#gMarcaAce").value = cat === "acessorio" ? (d.marca || "") : ""; $("#gCompat").value = d.compativel || "";
+    $("#gMarcaAce").value = cat !== "celular" ? (d.marca || "") : ""; $("#gCompat").value = d.compativel || "";
     setSeg("armazenamento", d.armazenamento || ""); setSeg("condicao", d.condicao || "Seminovo"); setSeg("status", d.status || "disponivel");
     aplicarCategoria(cat);
     fotos = [...(d.fotos || [])]; renderFotos();
@@ -287,13 +295,14 @@
   $("#fProd").addEventListener("submit", async e => {
     e.preventDefault();
     if (enviando) { toast("Aguarde as fotos terminarem de enviar"); return; }
-    const ace = getSeg("categoria") === "acessorio";
-    if (ace && !getSeg("tipo")) { toast("Escolha o tipo de acessório", true); return; }
+    const cat = getSeg("categoria") || "celular", ace = cat !== "celular";
+    if (cat === "acessorio" && !getSeg("tipo")) { toast("Escolha o tipo de acessório", true); return; }
+    const tipo = cat === "case" ? (getSeg("linha") || "Cases") : cat === "acessorio" ? getSeg("tipo") : null;
     if (!$("#gModelo").value.trim()) { toast(ace ? "Preencha o nome do produto" : "Preencha o modelo", true); $("#gModelo").focus(); return; }
     const bat = ace ? null : int($("#gBat").value);
     if (bat != null && (bat < 0 || bat > 100)) { toast("Bateria deve ser entre 0 e 100", true); return; }
     const dados = {
-      categoria: ace ? "acessorio" : "celular", tipo: ace ? getSeg("tipo") : null, compativel: ace ? ($("#gCompat").value.trim() || null) : null,
+      categoria: ace ? "acessorio" : "celular", tipo, compativel: ace ? ($("#gCompat").value.trim() || null) : null,
       marca: ace ? $("#gMarcaAce").value.trim() : (getSeg("marca") || "Apple"), modelo: $("#gModelo").value.trim(),
       armazenamento: ace ? null : getSeg("armazenamento"), cor: $("#gCor").value.trim() || null,
       condicao: getSeg("condicao") || "Seminovo", status: getSeg("status") || "disponivel",
@@ -309,7 +318,7 @@
       await S.salvar(dados);
       antigas.forEach(u => S.removerFoto(u).catch(() => {}));
       fecharForm(true);
-      toast(editando ? "Atualizado" : ace ? "Acessório cadastrado" : "Aparelho cadastrado");
+      toast(editando ? "Atualizado" : cat === "case" ? "Case cadastrada" : ace ? "Acessório cadastrado" : "Aparelho cadastrado");
       await carregar();
     } catch (err) { toast("Não salvou: " + msgErro(err), true); }
     finally { btn.disabled = false; btn.textContent = "Salvar"; }

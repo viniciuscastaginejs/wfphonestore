@@ -153,6 +153,7 @@ code{font-family:ui-monospace,Menlo,monospace;background:#1d1d22;padding:1px 6px
 @media (max-width:420px){.abas .aba{padding:7px 8px}}
 .cat-seg{display:grid!important;grid-template-columns:1fr 1fr;background:#0e0e11;border:1px solid var(--linha);padding:4px;border-radius:14px}
 .cat-seg button{border:0!important;padding:11px!important;font-weight:600!important;font-size:15px!important}
-.gaveta[data-cat="acessorio"] .so-cel,.gaveta:not([data-cat="acessorio"]) .so-ace{display:none!important}
+.gaveta:not([data-cat="celular"]) .so-cel,.gaveta:not([data-cat="acessorio"]) .so-ace,.gaveta:not([data-cat="case"]) .so-case,.gaveta[data-cat="celular"] .so-extra{display:none!important}
+.cat-seg{grid-template-columns:1fr 1fr 1fr!important}
 .item .tag-ace{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#26262c;color:var(--tx2);flex:none}
 .login-ajuda{text-align:center;color:var(--tx3);font-size:13px}

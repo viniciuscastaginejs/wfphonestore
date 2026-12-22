@@ -173,3 +173,7 @@ body.travado{overflow:hidden}
 .card-foto .sem-foto{background:radial-gradient(circle at 50% 40%,#242429,#151518)}
 .sub-tipo{color:var(--tx3);font-size:12.5px}
 .badge.premium{background:linear-gradient(135deg,#f3d58a,#c9a24a);color:#2a1e00;border-color:#e6c46e}
+.cats{grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px}
+@media (max-width:420px){.cat{font-size:14px;gap:6px;padding:11px 6px}.cat svg{width:16px;height:16px}}
+.chip.chip-premium:not(.ativo){border-color:#8a7130;color:#f0d68e}
+.chip.chip-premium.ativo{background:linear-gradient(135deg,#f3d58a,#c9a24a);border-color:#e6c46e;color:#2a1e00}

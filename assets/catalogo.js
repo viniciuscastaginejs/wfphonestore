@@ -3,7 +3,9 @@
   const $ = s => document.querySelector(s);
   let produtos = [], config = {}, filtro = { cat: "celular", tipo: "", marca: "", cond: "", busca: "", modelo: "", ordem: "", bateria: 0 };
   const ehAce = p => p.categoria === "acessorio";
-  const daCat = () => produtos.filter(p => (ehAce(p) ? "acessorio" : "celular") === filtro.cat);
+  // cases ficam no banco como acessório (tipo "Cases" / "Cases Premium"), mas têm aba própria
+  const grupo = p => !ehAce(p) ? "celular" : /^Cases/.test(p.tipo || "") ? "case" : "acessorio";
+  const daCat = () => produtos.filter(p => grupo(p) === filtro.cat);
   // ordem em que os tipos de acessório aparecem nos filtros
   const TIPOS = ["Cases", "Cases Premium", "Fone", "Carregador", "Cabo", "Capinha", "Película", "Caixa de som", "Microfone", "Smartwatch", "Power bank", "Suporte", "Outro"];
   const plural = { "Cases": "Cases", "Cases Premium": "Cases Premium", "Fone": "Fones", "Carregador": "Carregadores", "Cabo": "Cabos", "Capinha": "Capinhas", "Película": "Películas", "Caixa de som": "Caixas de som", "Microfone": "Microfones", "Smartwatch": "Smartwatches", "Power bank": "Power banks", "Suporte": "Suportes", "Outro": "Outros" };
@@ -56,9 +58,9 @@
 
   function filtrados() {
     const q = filtro.busca.trim().toLowerCase();
-    const ace = filtro.cat === "acessorio";
+    const ace = filtro.cat !== "celular";
     let l = daCat().filter(p =>
-      (ace ? (!filtro.tipo || p.tipo === filtro.tipo) :
+      (ace ? (!filtro.tipo || p.tipo === filtro.tipo) && (filtro.cat !== "case" || !filtro.modelo || p.compativel === filtro.modelo) :
         (!filtro.marca || (p.marca || "Apple") === filtro.marca) &&
         (!filtro.cond || p.condicao === filtro.cond) &&
         (!filtro.modelo || p.modelo === filtro.modelo) &&
@@ -72,21 +74,25 @@
   }
 
   function preencherModelos() {
-    const base = daCat().filter(p => !filtro.marca || (p.marca || "Apple") === filtro.marca);
-    const modelos = [...new Set(base.map(p => p.modelo))].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
+    const ehCase = filtro.cat === "case";
+    const base = daCat().filter(p => ehCase || !filtro.marca || (p.marca || "Apple") === filtro.marca);
+    const modelos = [...new Set(base.map(p => ehCase ? p.compativel : p.modelo).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }));
     if (filtro.modelo && !modelos.includes(filtro.modelo)) filtro.modelo = "";
-    $("#fModelo").innerHTML = `<option value="">Modelos</option>` + modelos.map(m => `<option ${m === filtro.modelo ? "selected" : ""}>${U.esc(m)}</option>`).join("");
+    $("#fModelo").hidden = !modelos.length;
+    $("#fModelo").innerHTML = `<option value="">${ehCase ? "Para qual celular" : "Modelos"}</option>` + modelos.map(m => `<option ${m === filtro.modelo ? "selected" : ""}>${U.esc(m)}</option>`).join("");
   }
 
   function render() {
     const l = filtrados();
-    const base = daCat(), ace = filtro.cat === "acessorio";
+    const base = daCat(), cat = filtro.cat;
     const disp = base.filter(p => p.status === "disponivel").length;
-    const nome = ace ? (disp === 1 ? "acessório disponível" : "acessórios disponíveis") : (disp === 1 ? "celular disponível" : "celulares disponíveis");
-    $("#contagem").textContent = base.length
-      ? `${disp} ${nome}` + (l.length !== base.length ? ` · mostrando ${l.length}` : "")
-      : (ace ? "Acessórios sendo cadastrados" : "Estoque sendo atualizado");
-    $("#vazioTxt").textContent = !base.length && ace ? "Os acessórios ainda estão sendo cadastrados. Pergunta no WhatsApp o que tem na loja." : ace ? "Nenhum acessório com esse filtro agora." : "Nenhum aparelho com esse filtro agora.";
+    const T = {
+      celular: ["celular disponível", "celulares disponíveis", "Estoque sendo atualizado", "Nenhum aparelho com esse filtro agora.", ""],
+      case: ["case disponível", "cases disponíveis", "Cases sendo cadastradas", "Nenhuma case com esse filtro agora.", "As cases ainda estão sendo cadastradas. Pergunta no WhatsApp qual tem para o seu celular."],
+      acessorio: ["acessório disponível", "acessórios disponíveis", "Acessórios sendo cadastrados", "Nenhum acessório com esse filtro agora.", "Os acessórios ainda estão sendo cadastrados. Pergunta no WhatsApp o que tem na loja."]
+    }[cat];
+    $("#contagem").textContent = base.length ? `${disp} ${disp === 1 ? T[0] : T[1]}` + (l.length !== base.length ? ` · mostrando ${l.length}` : "") : T[2];
+    $("#vazioTxt").textContent = !base.length && T[4] ? T[4] : T[3];
     $("#vazio").hidden = l.length > 0;
     $("#grade").innerHTML = l.map((p, i) => {
       const f = (p.fotos || [])[0];
@@ -98,7 +104,7 @@
         <div class="card-info">
           <h3>${U.esc(U.nome(p))}</h3>
           <div class="sub">${U.esc(ehAce(p) ? [p.tipo, p.marca === "Outra" ? "" : p.marca, p.cor].filter(Boolean).join(" · ") : (p.cor || ""))}</div>
-          ${ehAce(p) && p.compativel ? `<div class="sub-tipo">Compatível: ${U.esc(p.compativel)}</div>` : ""}
+          ${ehAce(p) && p.compativel ? `<div class="sub-tipo">${grupo(p) === "case" ? "Para" : "Compatível:"} ${U.esc(p.compativel)}</div>` : ""}
           ${batHTML(p.bateria)}
           ${garHTML(p)}
           <div class="card-preco">${precoHTML(p)}</div>
@@ -138,7 +144,7 @@
     const ficha = [
       ["Tipo", ehAce(p) ? p.tipo : ""],
       ["Marca", p.marca === "Outra" ? "" : p.marca],
-      ["Compatível com", ehAce(p) ? p.compativel : ""],
+      [grupo(p) === "case" ? "Para o celular" : "Compatível com", ehAce(p) ? p.compativel : ""],
       ["Condição", p.condicao],
       ["Armazenamento", p.armazenamento],
       ["Cor", p.cor],
@@ -199,17 +205,18 @@
 
   /* troca entre Celulares e Acessórios */
   function montarFiltros() {
-    const ace = filtro.cat === "acessorio", base = daCat();
+    const ace = filtro.cat !== "celular", ehCase = filtro.cat === "case", base = daCat();
     document.querySelectorAll("#cats .cat").forEach(c => c.classList.toggle("ativo", c.dataset.cat === filtro.cat));
     $("#chipsCel").hidden = ace; $("#chipsAce").hidden = !ace;
-    $("#fModelo").hidden = ace;
+    $("#fModelo").hidden = ace && !ehCase;
     // condição e marca: só mostra o que existe no estoque
     document.querySelectorAll("#chipsCel [data-cond]").forEach(c => c.hidden = !base.some(p => p.condicao === c.dataset.cond));
     const marcas = new Set(base.map(p => p.marca || "Apple"));
     document.querySelectorAll("#chipsCel [data-marca]").forEach(c => { if (c.dataset.marca) c.hidden = !marcas.has(c.dataset.marca); });
     // tipos de acessório que existem no estoque
     const tipos = [...new Set(base.map(p => p.tipo).filter(Boolean))].sort((a, b) => (TIPOS.indexOf(a) + 1 || 99) - (TIPOS.indexOf(b) + 1 || 99));
-    $("#chipsAce").innerHTML = tipos.length ? `<button class="chip ${filtro.tipo ? "" : "ativo"}" data-tipo="">Todos</button>` + tipos.map(t => `<button class="chip ${filtro.tipo === t ? "ativo" : ""}" data-tipo="${U.esc(t)}">${U.esc(plural[t] || t)}</button>`).join("") : "";
+    const rot = t => ehCase ? (t === "Cases Premium" ? "✦ Premium" : "Normais") : (plural[t] || t);
+    $("#chipsAce").innerHTML = tipos.length ? `<button class="chip ${filtro.tipo ? "" : "ativo"}" data-tipo="">${ehCase ? "Todas" : "Todos"}</button>` + tipos.map(t => `<button class="chip ${filtro.tipo === t ? "ativo" : ""} ${t === "Cases Premium" ? "chip-premium" : ""}" data-tipo="${U.esc(t)}">${U.esc(rot(t))}</button>`).join("") : "";
     // bateria só para celulares que tenham a % informada
     const temBat = !ace && base.some(p => p.bateria != null && p.bateria !== "");
     $("#fBateria").hidden = !temBat;
@@ -217,7 +224,7 @@
     if (temBat) ord.push(["bateria", "Bateria ↓"]);
     if (!ord.some(o => o[0] === filtro.ordem)) filtro.ordem = "";
     $("#fOrdem").innerHTML = ord.map(([v, t]) => `<option value="${v}" ${v === filtro.ordem ? "selected" : ""}>${t}</option>`).join("");
-    if (!ace) preencherModelos();
+    if (!ace || ehCase) preencherModelos();
   }
   $("#cats").addEventListener("click", e => {
     const b = e.target.closest(".cat"); if (!b || b.dataset.cat === filtro.cat) return;
@@ -235,7 +242,9 @@
     // link de um produto (#p-...) ou #acessorios abre direto na aba certa
     const m = location.hash.match(/^#p-(.+)$/);
     const alvo = m && produtos.find(x => String(x.id) === m[1]);
-    if ((alvo && ehAce(alvo)) || location.hash === "#acessorios") filtro.cat = "acessorio";
+    if (alvo) filtro.cat = grupo(alvo);
+    else if (location.hash === "#acessorios") filtro.cat = "acessorio";
+    else if (location.hash === "#cases") filtro.cat = "case";
     montarFiltros(); render();
     if (alvo) abrir(alvo.id);
   }
